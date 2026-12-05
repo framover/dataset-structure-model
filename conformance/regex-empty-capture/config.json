@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "0.1.0",
+  "entityTypes": [
+    { "name": "subject", "isPrimary": true, "identifierRef": "subject_id" }
+  ],
+  "metadataDefinitions": {
+    "subject_id": { "name": "subject_id", "dataType": "string", "ofEntity": "subject" },
+    "cohort": { "name": "cohort", "dataType": "string", "ofEntity": "subject", "description": "Digits after '_c'. Not every folder has them." },
+    "suffix": { "name": "suffix", "dataType": "string", "ofEntity": "subject", "description": "Everything after the subject number; 'none' when the name ends there.", "defaultValue": "none" },
+    "wave": { "name": "wave", "dataType": "integer", "ofEntity": "subject", "description": "Digits after '_w' at the end of the name; 0 when the name has none.", "defaultValue": 0 }
+  },
+  "dataLocations": [
+    {
+      "identifier": "raw",
+      "displayName": "Raw",
+      "dataCategory": "raw",
+      "access": "read",
+      "sourceType": "filesystem",
+      "filesystemSource": {
+        "rootStoragePaths": [ { "identifier": "main", "path": "/data/raw" } ],
+        "entityLayout": [
+          { "name": "subjects", "entityType": "subject", "matchPattern": "^sub-\\d+" }
+        ],
+        "metadataMapping": [
+          { "metadataRef": "subject_id", "extraction": { "method": "regex", "pattern": "^sub-(\\d+)", "entityLayoutLevel": "subjects" } },
+          { "metadataRef": "cohort", "extraction": { "method": "regex", "pattern": "^sub-\\d+(_c\\d+)?", "normalize": "strip_prefix", "normalizePattern": "_c", "entityLayoutLevel": "subjects" } },
+          { "metadataRef": "suffix", "extraction": { "method": "regex", "pattern": "^sub-\\d+(.*)$", "entityLayoutLevel": "subjects" } },
+          { "metadataRef": "wave", "extraction": { "method": "regex", "pattern": "(_w\\d+)?$", "normalize": "strip_prefix", "normalizePattern": "_w", "entityLayoutLevel": "subjects" } }
+        ]
+      }
+    }
+  ]
+}

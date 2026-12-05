@@ -34,6 +34,14 @@ classdef ValidatorTest < matlab.unittest.TestCase
             testCase.verifyTrue(any(contains(problems, "ghost")));
         end
 
+        function nestedFirstCaptureGroupIsRejected(testCase)
+            doc = dsm.internal.readJson(fullfile(dsm.conformance.casesDirectory(), "invalid-nested-capture-group", "config.json"));
+            testCase.verifyEmpty(dsm.schemaErrors(doc));
+            problems = dsm.referenceProblems(doc);
+            testCase.verifyTrue(any(contains(problems, "is inside another group")), strjoin(problems, newline));
+            testCase.verifyTrue(any(contains(problems, "'cohort'")), strjoin(problems, newline));
+        end
+
         function identityMustBeExactlyOneForm(testCase)
             doc = minimalConfigDoc();
             doc.entityTypes(1).identifierRefs = {"subject_id"};

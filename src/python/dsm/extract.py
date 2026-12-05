@@ -184,6 +184,54 @@ def evaluate_fields(config: Config, loc_id: str, rel_path: str, entity_type: str
     return values, unresolved
 
 
+def first_capture_group(pattern: str) -> str:
+    """Where the first capture group of a regular expression sits: "none", "top" or "nested".
+
+    A capture group opens with a "(" that is not escaped, not inside a bracket class and not
+    followed by "?" (as in "(?:", "(?=", "(?!" and "(?i)"). "nested" means it is inside another
+    group, capturing or not. MATLAB regexp returns no token for such a group, so a rule whose
+    first capture group is nested is not portable and validation refuses it.
+    """
+    depth = 0
+    in_class = False
+    i = 0
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "\\":
+            i += 2
+            continue
+        if in_class:
+            in_class = c != "]"
+        elif c == "[":
+            in_class = True
+            # "^" negates the class, and a "]" right after the opening is a literal
+            if pattern.startswith("^", i + 1):
+                i += 1
+            if pattern.startswith("]", i + 1):
+                i += 1
+        elif c == "(":
+            if not pattern.startswith("?", i + 1):
+                return "top" if depth == 0 else "nested"
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        i += 1
+    return "none"
+
+
+def regex_value(text: str, pattern: str) -> Optional[str]:
+    """The text a regex rule extracts: the first capture group, else the whole match.
+
+    None when the pattern does not match and when that text is empty: a group that took no
+    part in the match, a group that captured nothing, or a whole match of length zero.
+    """
+    match = re.search(pattern, text)
+    if match is None:
+        return None
+    raw = match.group(1) if match.re.groups else match.group(0)
+    return raw or None
+
+
 def _evaluate(rule, definition, level_names, rel_path, known, registry, full_path, loc_id, unresolved):
     method = rule["method"]
     if method == "fixed":
@@ -211,10 +259,9 @@ def _evaluate(rule, definition, level_names, rel_path, known, registry, full_pat
         if method == "substring":
             raw = apply_slice(component, rule["pattern"])
         else:
-            match = re.search(rule["pattern"], component)
-            if match is None:
+            raw = regex_value(component, rule["pattern"])
+            if raw is None:
                 return None
-            raw = match.group(1) if match.groups() else match.group(0)
     if isinstance(raw, str):
         raw = normalize(raw, rule)
     return coerce(raw, definition, rule)

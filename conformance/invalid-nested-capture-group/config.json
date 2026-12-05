@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "0.1.0",
+  "entityTypes": [
+    {
+      "name": "subject",
+      "isPrimary": true,
+      "identifierRef": "subject_id"
+    }
+  ],
+  "metadataDefinitions": {
+    "subject_id": {
+      "name": "subject_id",
+      "dataType": "string",
+      "ofEntity": "subject"
+    },
+    "cohort": {
+      "name": "cohort",
+      "dataType": "string",
+      "ofEntity": "subject",
+      "description": "Digits after '_c'. Not every folder has them."
+    }
+  },
+  "dataLocations": [
+    {
+      "identifier": "raw",
+      "displayName": "Raw",
+      "dataCategory": "raw",
+      "access": "read",
+      "sourceType": "filesystem",
+      "filesystemSource": {
+        "rootStoragePaths": [
+          {
+            "identifier": "main",
+            "path": "/data/raw"
+          }
+        ],
+        "entityLayout": [
+          {
+            "name": "subjects",
+            "entityType": "subject",
+            "matchPattern": "^sub-\\d+"
+          }
+        ],
+        "metadataMapping": [
+          {
+            "metadataRef": "subject_id",
+            "extraction": {
+              "method": "regex",
+              "pattern": "^sub-(\\d+)",
+              "entityLayoutLevel": "subjects"
+            }
+          },
+          {
+            "metadataRef": "cohort",
+            "extraction": {
+              "method": "regex",
+              "pattern": "^sub-\\d+(?:_c(\\d+))?",
+              "entityLayoutLevel": "subjects"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

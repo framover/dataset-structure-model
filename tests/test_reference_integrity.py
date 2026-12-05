@@ -53,6 +53,17 @@ def test_checker_rejects_file_patterns_on_a_structural_level():
     assert any("structural level 'processed' has filePatterns" in p for p in check_references(doc))
 
 
+def test_checker_rejects_a_nested_first_capture_group():
+    from conftest import minimal_config
+
+    doc = minimal_config()
+    mapping = doc["dataLocations"][0]["filesystemSource"]["metadataMapping"]
+    mapping[0]["extraction"] = {"method": "regex", "pattern": "^(?:sub-(\\d+))?", "entityLayoutLevel": mapping[0]["extraction"].get("entityLayoutLevel", 0)}
+    assert any("is inside another group" in p for p in check_references(doc))
+    mapping[0]["extraction"]["pattern"] = "^(?:sub-)?(\\d+)"  # the group is at the top level
+    assert not any("is inside another group" in p for p in check_references(doc))
+
+
 def test_checker_requires_layout_order_to_follow_declaration_order():
     from conftest import minimal_config
 

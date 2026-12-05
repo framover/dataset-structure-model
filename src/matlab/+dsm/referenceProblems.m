@@ -185,6 +185,9 @@ function problems = filesystemProblems(locId, source, entityTypes, definitionKey
         elseif isnumeric(levelRef) && ~isempty(levelRef) && (levelRef < 0 || levelRef >= numel(layout))
             problems(end+1) = sprintf("%s: extraction for '%s' level index %d is out of range", locId, ref, levelRef); %#ok<AGROW>
         end
+        if string(extraction.method) == "regex" && dsm.internal.firstCaptureGroup(extraction.pattern) == "nested"
+            problems(end+1) = sprintf("%s: extraction for '%s': the first capture group of '%s' is inside another group; move it out, readers extract only a group that is not nested", locId, ref, extraction.pattern); %#ok<AGROW>
+        end
         if string(extraction.method) == "template"
             tokens = templateTokens(extraction.pattern);
             templates(char(ref)) = tokens;

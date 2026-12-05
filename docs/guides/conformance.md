@@ -103,8 +103,10 @@ These are the rules a reader implements; each is exercised by at least one case.
 | `function-extractor` | the registry-key contract, null return, `requiresExtractors` |
 | `structural-siblings-between-levels` | files of one entity pooled across sibling folders of a structural level between its parent and the file level; a structural folder with nothing matching below it, empty or not, is `no-match` itself |
 | `regex-zero-length-match` | lookahead-only patterns in `excludePatterns`, `matchPattern`, `validation.pattern` and a file pattern: a zero-length match is a match |
+| `regex-empty-capture` | a `regex` rule whose first group is absent, captures nothing, or whose whole match has length zero yields no value; no fallback to the whole match |
 | `invalid-reference` | must be refused with `reference-integrity` |
 | `invalid-schema` | must be refused with `schema-validation` |
+| `invalid-nested-capture-group` | a `regex` rule whose first capture group is inside another group must be refused with `reference-integrity` |
 
 The cases below describe layouts from outside the authors' lab; each README names the layout's provenance and the gaps it exposes. The gap ids refer to [Validation Against Foreign Datasets](../validation/foreign-datasets.md). Where a layout exposes a gap, the case pins the *current* rules, so a change to the core shows up as a change to an expectation.
 

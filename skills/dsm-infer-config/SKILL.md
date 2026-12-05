@@ -128,7 +128,7 @@ Pick the longest substring that is genuinely the identifier and strip decoration
 
 Slices are **Python slices**: `"0:8"`, `"9:"`, `":-4"`, `":"`. Never `"0:end"`. At a file level the slice covers the file name including its extension.
 
-Regex must stay portable: **unnamed groups only**, no lookbehind, no inline flags but `(?i)`. Escape dots. The value is the first capture group, or the whole match when there is none.
+Regex must stay portable: **unnamed groups only**, no lookbehind, no inline flags but `(?i)`. Escape dots. The value is the first capture group, or the whole match when there is none; empty text is no value. The first capture group must not be inside another group, `(?:…)` included: write `^sub-\d+(_c\d+)?` with `normalize: strip_prefix`, not `^sub-\d+(?:_c(\d+))?`, which readers refuse.
 
 **Writing a pattern that generalises.** From the shapes in Step 3:
 

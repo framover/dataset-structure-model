@@ -47,7 +47,9 @@ MATLAB readers convert (`start+1`, omitted stop → `end`, negative → `end+n+1
 
 ### `regex`
 
-`pattern` is a regular expression in the portable subset below. The value is the **first capture group**, or the whole match when there is none. No match yields no value (the definition's `defaultValue` applies).
+`pattern` is a regular expression in the portable subset below. The value is the text of the **first capture group**, or of the whole match when the pattern has no capture group. The rule yields no value (the definition's `defaultValue` applies) when the pattern does not match, and when that text is empty: the group took no part in the match, the group captured nothing, or the whole match has length zero. A reader does not fall back to the whole match when the pattern has a capture group.
+
+The first capture group must not be inside another group, capturing or not: `^sub-\d+(?:_c(\d+))?` is refused with `reference-integrity`. MATLAB `regexp` returns a token only for a group that is not nested, so such a rule would give a different value in each reader. Keep the group at the top level (`^sub-\d+(_c\d+)?` with `normalize: strip_prefix`) or write a second rule (`_c(\d+)`).
 
 ### `template`
 
@@ -100,6 +102,7 @@ Patterns must behave the same in MATLAB `regexp` and Python `re`. Stay inside th
 
 - Character classes `\d \w \s .`, bracket classes, anchors `^ $`, alternation `|`, groups `( )`, quantifiers `* + ? {n} {n,m}`.
 - **Unnamed capture groups only.** Named-group syntax differs (`(?<name>…)` in MATLAB, `(?P<name>…)` in Python).
+- In a `regex` extraction rule the first capture group is not nested in another group (see [`regex`](#regex)).
 - No lookbehind, no possessive or atomic groups, no inline flags other than `(?i)`.
 - Escape literal dots: `\.tif$`, not `.tif$`.
 

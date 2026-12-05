@@ -245,7 +245,9 @@ def extract(rule, definition, layout, rel_path, known):
             match = re.search(rule["pattern"], component)
             if match is None:
                 return None
-            value = match.group(1) if match.groups() else match.group(0)
+            value = match.group(1) if match.re.groups else match.group(0)
+            if not value:  # an absent group, an empty capture or a zero-length match is no value
+                return None
     if isinstance(value, str):
         value = normalize(value, rule)
     data_type = definition["dataType"]

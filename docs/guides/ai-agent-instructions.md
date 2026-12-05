@@ -86,7 +86,7 @@ An **array** of `{ "metadataRef": key, "extraction": {...} }`. The extraction ob
 | `method` | Required fields | Rule |
 |----------|-----------------|------|
 | `substring` | `pattern` | A Python slice `start:stop` — `"0:8"`, `"9:"`, `":-4"`, `":"`. Never `"0:end"`. |
-| `regex` | `pattern` | Value is the first capture group. Unnamed groups only; escape dots. |
+| `regex` | `pattern` | Value is the first capture group; empty text is no value. Unnamed groups only; the first group must not be inside another group, `(?:…)` included; escape dots. |
 | `template` | `pattern` | `"{session_date}_{subject_id}"` referencing other fields. |
 | `fixed` | `value` | A constant. |
 | `function` | `extractorFunction` | **Do not emit by default.** It needs code in every reader. Propose it only when no declarative rule can express the value, and say so. |

@@ -1,0 +1,14 @@
+{
+  "roots": [
+    {
+      "dataLocationIdentifier": "raw",
+      "rootStoragePathIdentifier": "main",
+      "entries": [
+        "sub-01/",
+        "sub-02_c3/",
+        "sub-03_c/",
+        "sub-04_c1_w2/"
+      ]
+    }
+  ]
+}
