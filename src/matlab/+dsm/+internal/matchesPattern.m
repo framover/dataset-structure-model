@@ -5,5 +5,6 @@ function tf = matchesPattern(text, pattern)
 %   without consuming a character. regexp reports such a match only with
 %   the "emptymatch" option.
 
+    dsm.internal.assertStaticPattern(pattern)
     tf = ~isempty(regexp(char(text), char(pattern), "start", "once", "emptymatch"));
 end

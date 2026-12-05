@@ -1,6 +1,7 @@
 """Schema validation and the cross-reference rules JSON Schema cannot express."""
 import json
 import pathlib
+import re
 from typing import List
 
 import jsonschema
@@ -27,6 +28,7 @@ def check_references(doc: dict) -> List[str]:
     locations = doc.get("dataLocations", [])
     location_ids = [loc["identifier"] for loc in locations]
 
+    problems += _dynamic_expression_problems(doc)
     if len(entity_type_set) != len(entity_types):
         problems.append("entityTypes names are not unique")
     if len(set(location_ids)) != len(location_ids):
@@ -70,6 +72,38 @@ def check_references(doc: dict) -> List[str]:
                 for rp in loc.get("filesystemSource", {}).get("rootStoragePaths", [])}
         if env not in envs:
             problems.append(f"preferences.environmentIdentifier '{env}' matches no rootStoragePath.environment")
+    return problems
+
+
+PATTERN_KEYS = ("pattern", "matchPattern", "excludePatterns")
+
+
+def has_dynamic_expression(pattern: str) -> bool:
+    """True when a regular expression holds a MATLAB dynamic expression.
+
+    MATLAB regexp evaluates "(??expr)" as a nested expression and runs the MATLAB command in
+    "(??@cmd)" and "(?@cmd)". The test is on the text: any "(??" or "(?@" whose parenthesis is
+    not escaped. Every reader refuses such a pattern, so that a config one reader accepts cannot
+    run code in another.
+    """
+    without_escapes = re.sub(r"\\.", "", pattern)
+    return "(??" in without_escapes or "(?@" in without_escapes
+
+
+def _dynamic_expression_problems(node) -> List[str]:
+    """One problem per pattern, anywhere in the document, that MATLAB regexp would evaluate as code."""
+    problems = []
+    if isinstance(node, list):
+        for item in node:
+            problems += _dynamic_expression_problems(item)
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            patterns = [value] if isinstance(value, str) else value
+            if key in PATTERN_KEYS and isinstance(patterns, list) and all(isinstance(p, str) for p in patterns):
+                problems += [f"{key} '{p}' contains '(??' or '(?@', a MATLAB dynamic expression; it is outside the portable regex subset"
+                             for p in patterns if has_dynamic_expression(p)]
+            else:
+                problems += _dynamic_expression_problems(value)
     return problems
 
 

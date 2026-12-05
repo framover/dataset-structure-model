@@ -107,6 +107,7 @@ These are the rules a reader implements; each is exercised by at least one case.
 | `invalid-reference` | must be refused with `reference-integrity` |
 | `invalid-schema` | must be refused with `schema-validation` |
 | `invalid-nested-capture-group` | a `regex` rule whose first capture group is inside another group must be refused with `reference-integrity` |
+| `invalid-dynamic-regex` | a pattern that holds a MATLAB dynamic expression (`(?@cmd)`) must be refused with `reference-integrity` |
 
 The cases below describe layouts from outside the authors' lab; each README names the layout's provenance and the gaps it exposes. The gap ids refer to [Validation Against Foreign Datasets](../validation/foreign-datasets.md). Where a layout exposes a gap, the case pins the *current* rules, so a change to the core shows up as a change to an expectation.
 

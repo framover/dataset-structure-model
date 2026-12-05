@@ -22,6 +22,9 @@ This project uses [Semantic Versioning](https://semver.org/).
 - Two-digit years take a fixed pivot, 1969–2068, in both readers. MATLAB's `datetime` default pivot moves with the current year; the reader now passes `PivotYear` 1969.
 - The portable `valueFormat` token subset (`yyyy yy MM dd HH mm ss`, quoted literals) is stated in the schema description and `docs/reference/metadata-extraction.md`; the `extraction-methods` conformance case pins the two-digit year and the pivot.
 
+### Security
+- Both readers refuse a pattern that contains `(??` or `(?@` with an unescaped parenthesis, in `matchPattern`, `excludePatterns`, a file pattern, `validation.pattern` and a `regex` rule (`reference-integrity`). MATLAB `regexp` evaluates these as dynamic expressions and runs the command in `(??@cmd)` and `(?@cmd)`, so a config file could run MATLAB code in the MATLAB reader. The MATLAB reader also refuses such a pattern at the two functions that call `regexp` with a config pattern. The new case `invalid-dynamic-regex` pins the refusal.
+
 ## [0.1.0] - 2026-09-09
 
 The first numbered version. The core is what both readers implement and the conformance fixtures pin; blocks marked DRAFT may change at any time. The schema is not stable before 1.0, and what 1.0 waits for is stated in the README.

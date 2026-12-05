@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "0.1.0",
+  "entityTypes": [
+    {
+      "name": "subject",
+      "isPrimary": true,
+      "identifierRef": "subject_id"
+    }
+  ],
+  "metadataDefinitions": {
+    "subject_id": {
+      "name": "subject_id",
+      "dataType": "string",
+      "ofEntity": "subject"
+    }
+  },
+  "dataLocations": [
+    {
+      "identifier": "raw",
+      "displayName": "Raw",
+      "dataCategory": "raw",
+      "access": "read",
+      "sourceType": "filesystem",
+      "filesystemSource": {
+        "rootStoragePaths": [
+          {
+            "identifier": "main",
+            "path": "/data/raw"
+          }
+        ],
+        "entityLayout": [
+          {
+            "name": "subjects",
+            "entityType": "subject",
+            "matchPattern": "^sub-\\d+",
+            "excludePatterns": [
+              "^tmp(?@pause(0))"
+            ]
+          }
+        ],
+        "metadataMapping": [
+          {
+            "metadataRef": "subject_id",
+            "extraction": {
+              "method": "regex",
+              "pattern": "^sub-(\\d+)",
+              "entityLayoutLevel": "subjects"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

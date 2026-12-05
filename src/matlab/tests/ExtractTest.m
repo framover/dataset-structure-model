@@ -88,6 +88,17 @@ classdef ExtractTest < matlab.unittest.TestCase
             testCase.verifyEqual(dsm.internal.regexValue(regexCase{2}, regexCase{1}), string(regexCase{3}));
         end
 
+        function dynamicExpressionNeverReachesRegexp(testCase)
+            inert = "(?@pause(0))";  % the command does nothing
+            testCase.verifyTrue(dsm.internal.hasDynamicExpression(inert));
+            testCase.verifyTrue(dsm.internal.hasDynamicExpression("^a(??\d)"));
+            testCase.verifyTrue(dsm.internal.hasDynamicExpression("\\(?@x)"));       % an escaped backslash, then a real parenthesis
+            testCase.verifyFalse(dsm.internal.hasDynamicExpression("^\(??x"));        % an escaped parenthesis made lazily optional
+            testCase.verifyFalse(dsm.internal.hasDynamicExpression("^(?:a|b)(?=c)(?!d)(?i)x??"));
+            testCase.verifyError(@() dsm.internal.matchesPattern("abc", inert), "dsm:pattern:DynamicExpression");
+            testCase.verifyError(@() dsm.internal.regexValue("abc", "^(a)" + inert), "dsm:pattern:DynamicExpression");
+        end
+
         function firstCaptureGroupIsClassified(testCase, groupCase)
             testCase.verifyEqual(dsm.internal.firstCaptureGroup(groupCase{1}), string(groupCase{2}));
         end

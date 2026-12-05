@@ -42,6 +42,25 @@ classdef ValidatorTest < matlab.unittest.TestCase
             testCase.verifyTrue(any(contains(problems, "'cohort'")), strjoin(problems, newline));
         end
 
+        function dynamicExpressionIsRejectedInEveryPatternField(testCase)
+            doc = dsm.internal.readJson(fullfile(dsm.conformance.casesDirectory(), "invalid-dynamic-regex", "config.json"));
+            testCase.verifyEmpty(dsm.schemaErrors(doc));
+            problems = dsm.referenceProblems(doc);
+            testCase.verifyTrue(any(contains(problems, "excludePatterns") & contains(problems, "dynamic expression")), strjoin(problems, newline));
+
+            inert = '(?@pause(0))';  % the command does nothing
+            doc = minimalConfigDoc();
+            testCase.verifyFalse(any(contains(dsm.referenceProblems(doc), "dynamic expression")));
+            doc.dataLocations.filesystemSource.entityLayout(1).matchPattern = ['^m' inert];
+            testCase.verifyTrue(any(contains(dsm.referenceProblems(doc), "matchPattern")));
+            doc = minimalConfigDoc();
+            doc.dataLocations.filesystemSource.metadataMapping(1).extraction.pattern = ['^(m)' inert];
+            testCase.verifyTrue(any(contains(dsm.referenceProblems(doc), "dynamic expression")));
+            doc = minimalConfigDoc();
+            doc.metadataDefinitions.subject_id.validation = struct("pattern", inert);
+            testCase.verifyTrue(any(contains(dsm.referenceProblems(doc), "dynamic expression")));
+        end
+
         function identityMustBeExactlyOneForm(testCase)
             doc = minimalConfigDoc();
             doc.entityTypes(1).identifierRefs = {"subject_id"};

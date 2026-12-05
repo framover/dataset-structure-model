@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "reference-integrity",
+    "message": "The config validates against the schema, but excludePatterns holds '^tmp(?@pause(0))': '(?@' opens a MATLAB dynamic expression."
+  }
+}

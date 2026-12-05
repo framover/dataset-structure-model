@@ -64,6 +64,30 @@ def test_checker_rejects_a_nested_first_capture_group():
     assert not any("is inside another group" in p for p in check_references(doc))
 
 
+def test_checker_rejects_matlab_dynamic_expressions_in_every_pattern_field():
+    from conftest import minimal_config
+    from dsm.validate import has_dynamic_expression
+
+    inert = "(?@pause(0))"  # the command does nothing
+    assert has_dynamic_expression(inert)
+    assert has_dynamic_expression("^a(??\\d)")
+    assert has_dynamic_expression("\\\\(?@x)")            # an escaped backslash, then a real parenthesis
+    assert not has_dynamic_expression("^\\(??x")           # an escaped parenthesis made lazily optional
+    assert not has_dynamic_expression("^(?:a|b)(?=c)(?!d)(?i)x??")
+
+    def problems_for(edit):
+        doc = minimal_config()
+        edit(doc, doc["dataLocations"][0]["filesystemSource"])
+        return [p for p in check_references(doc) if "dynamic expression" in p]
+
+    assert problems_for(lambda doc, source: None) == []
+    assert problems_for(lambda doc, source: source["entityLayout"][0].update(matchPattern="^m" + inert))
+    assert problems_for(lambda doc, source: source["entityLayout"][0].update(excludePatterns=["^ok$", inert]))
+    assert problems_for(lambda doc, source: source["entityLayout"][-1].update(filePatterns=[{"pattern": inert}]))
+    assert problems_for(lambda doc, source: source["metadataMapping"][0]["extraction"].update(method="regex", pattern="^(m)" + inert))
+    assert problems_for(lambda doc, source: next(iter(doc["metadataDefinitions"].values())).update(validation={"pattern": inert}))
+
+
 def test_checker_requires_layout_order_to_follow_declaration_order():
     from conftest import minimal_config
 
