@@ -22,6 +22,7 @@ function problems = referenceProblems(doc)
     locations = asCellOfStructs(getField(doc, "dataLocations", {}));
     locationIds = string(cellfun(@(l) l.identifier, locations, "UniformOutput", false));
 
+    problems = [problems, dynamicExpressionProblems(doc)];
     if numel(unique(entityTypes)) ~= numel(entityTypes)
         problems(end+1) = "entityTypes names are not unique";
     end
@@ -232,4 +233,30 @@ function [problems, done] = visit(ref, path, templates, done, problems, locId)
         end
     end
     done(end+1) = ref;
+end
+
+function problems = dynamicExpressionProblems(node)
+%dynamicExpressionProblems One problem per pattern, anywhere in the document, that regexp would evaluate as code
+    problems = string.empty(1, 0);
+    if iscell(node)
+        for i = 1:numel(node)
+            problems = [problems, dynamicExpressionProblems(node{i})]; %#ok<AGROW>
+        end
+    elseif isstruct(node)
+        patternKeys = ["pattern", "matchPattern", "excludePatterns"];
+        for i = 1:numel(node)
+            for key = string(fieldnames(node))'
+                value = node(i).(key);
+                if ismember(key, patternKeys) && (ischar(value) || isstring(value) || iscellstr(value))
+                    for pattern = string(dsm.internal.asCellstr(value))
+                        if dsm.internal.hasDynamicExpression(pattern)
+                            problems(end+1) = sprintf("%s '%s' contains '(??' or '(?@', a MATLAB dynamic expression; it is outside the portable regex subset", key, pattern); %#ok<AGROW>
+                        end
+                    end
+                else
+                    problems = [problems, dynamicExpressionProblems(value)]; %#ok<AGROW>
+                end
+            end
+        end
+    end
 end

@@ -132,6 +132,14 @@ The value of a `regex` rule is the text of the first capture group, or of the wh
 
 ---
 
+## A pattern cannot run code: MATLAB dynamic expressions are refused by every reader
+
+MATLAB `regexp` evaluates `(??expr)` as a nested expression and runs the command in `(??@cmd)` and `(?@cmd)`; it has no option that turns this off. A config is shared between people and tools, and reading one must not run code. So `(??` and `(?@` with an unescaped parenthesis are outside the portable subset in every pattern field, and validation refuses them with `reference-integrity`.
+
+The Python reader refuses them too, although `re` would only raise a syntax error. A reader that accepted what another reader refuses would let a config pass validation in one tool and be dangerous in the next; the rule is the same everywhere so that "this config validates" means the same thing everywhere. The MATLAB reader also checks at the two functions that call `regexp` with a config pattern (`dsm.internal.matchesPattern`, `dsm.internal.regexValue`), which covers a `dsm.Config` built without `dsm.validateConfig`. The case `invalid-dynamic-regex` pins the refusal.
+
+---
+
 ## Inferred ancestors carry every field their descendants' names hold
 
 An entity type with no level of its own in a location is inferred from the names below it: a subject from its session folders, a cell from its recording files. The names that carry the ancestor's identity usually carry other properties of it too — a date, a sex, a slice number — and the config author declares them with `ofEntity` pointing at the ancestor. Keeping only the identity would drop those values with nothing to show for it, and the only workaround would be to redeclare them on the descendant, where they repeat on every row and no longer describe the thing they belong to. So an inferred ancestor's metadata is the union of its fields over every descendant path that inferred it, with `metadata-conflict` when those paths disagree, exactly as fields are pooled across locations. It is the same principle as a session reading its date from a structural date folder above it, with the value flowing upward instead of downward.

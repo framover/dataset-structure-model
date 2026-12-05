@@ -104,6 +104,7 @@ Patterns must behave the same in MATLAB `regexp` and Python `re`. Stay inside th
 - **Unnamed capture groups only.** Named-group syntax differs (`(?<name>…)` in MATLAB, `(?P<name>…)` in Python).
 - In a `regex` extraction rule the first capture group is not nested in another group (see [`regex`](#regex)).
 - No lookbehind, no possessive or atomic groups, no inline flags other than `(?i)`.
+- No `(??` and no `(?@` with an unescaped parenthesis, in any pattern field. MATLAB `regexp` evaluates `(??expr)`, `(??@cmd)` and `(?@cmd)` as dynamic expressions and runs `cmd` as a MATLAB command. Every reader refuses such a pattern with `reference-integrity`, so that a config is data in every reader.
 - Escape literal dots: `\.tif$`, not `.tif$`.
 
 A pattern matches when the expression matches anywhere in the text (a search, not a full match; anchor with `^` and `$`). A match of length zero is a match: `^(?!sub-)` matches every name that does not start with `sub-`. MATLAB `regexp` reports such a match only with the `emptymatch` option.

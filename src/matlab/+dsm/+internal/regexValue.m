@@ -9,6 +9,7 @@ function value = regexValue(text, pattern)
     text = char(text);
     pattern = char(pattern);
     value = "";
+    dsm.internal.assertStaticPattern(pattern)
     if ~dsm.internal.matchesPattern(text, pattern)
         return
     end
