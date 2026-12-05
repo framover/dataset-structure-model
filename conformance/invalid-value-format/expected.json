@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "reference-integrity",
+    "message": "The config validates against the schema, but the valueFormat 'yyyy-M-d' of the dashed rule uses the letters 'M' and 'd', which are not tokens of the portable subset."
+  }
+}

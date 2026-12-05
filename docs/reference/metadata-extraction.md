@@ -73,25 +73,32 @@ Read the value from a file inside the entity folder (`filePattern`, `contentPath
 
 ## `valueFormat`
 
-For `date`, `time` and `datetime` fields: the pattern the extracted text is parsed with, in **Unicode LDML** notation as used by MATLAB `datetime` and Java — `yyyyMMdd`, `yyyy_MM_dd`, `HH_mm_ss`, `yyyy-MM-dd'T'HHmmss`, `yyMMdd`. Python readers translate to `strftime` directives.
+For `date`, `time` and `datetime` fields: the pattern the extracted text is parsed with. The notation is taken from **Unicode LDML**, as used by MATLAB `datetime` and Java — `yyyyMMdd`, `yyyy_MM_dd`, `HH_mm_ss`, `yyyy-MM-dd'T'HHmmss`, `yyMMdd` — but a reader does not hand the format to its language's date parser. Those parsers accept different text (`strptime` reads `2023115` with `yyyyMMdd` as 5 November; `datetime` reads `23-01-15` with `yyyy-MM-dd` as the year 23, and accepts LDML tokens `strptime` has no directive for). A reader matches the text against the format itself, by the rules below, and builds the date from the parts.
 
-Readers support this token subset and nothing else; a format outside it is not portable:
+A format is a sequence of tokens and literals:
 
-| Token | Meaning | `strftime` |
-|-------|---------|------------|
-| `yyyy` | four-digit year | `%Y` |
-| `yy` | two-digit year | `%y` |
-| `MMM` | month, English three-letter abbreviation (`Jan` … `Dec`), any letter case | `%m`, after the name is mapped to its number |
-| `MM` | month, two digits | `%m` |
-| `dd` | day, two digits | `%d` |
-| `HH` | hour 00–23 | `%H` |
-| `mm` | minute | `%M` |
-| `ss` | second | `%S` |
-| `'…'` | literal text | as is |
+| Part | Matches | Sets |
+|------|---------|------|
+| `yyyy` | four digits | the year, 0001–9999 |
+| `yy` | two digits | the year, in 1969–2068: `69` is 1969, `68` is 2068 |
+| `MMM` | three letters, an English month abbreviation (`Jan` … `Dec`) in any letter case | the month |
+| `MM` | two digits, or one or two (see below) | the month, 1–12 |
+| `dd` | as `MM` | the day, 1 to the last day of the month |
+| `HH` | as `MM` | the hour, 0–23 |
+| `mm` | as `MM` | the minute, 0–59 |
+| `ss` | as `MM` | the second, 0–59 |
+| `'…'` | the quoted text, exactly; at least one character | |
+| any other character that is not an ASCII letter | itself | |
 
-**Month names** resolve against a fixed English table, not the machine's locale: a Python reader maps the abbreviation to its number before parsing, a MATLAB reader passes `Locale` `en_US` to `datetime`. Both accept `Nov`, `NOV` and `nov`; any other spelling yields no value. The Python reader finds the abbreviation by matching the whole format against the text, not by counting characters, so a one-digit day or month before `MMM` (`4-Nov-2020` with `dd-MMM-yyyy`) parses as it does in MATLAB and as it does without `MMM`.
+**Widths.** `MM`, `dd`, `HH`, `mm` and `ss` are exactly two digits when a digit can stand directly before or after the token: another numeric token (`yyyyMMdd`, `HHmmss`) or a digit in a literal. Nothing else says where such a token ends. When a literal that is not a digit, a month name, or the start or end of the text is on both sides, the token is one or two digits: `2023-1-5` and `2023-01-05` both match `yyyy-MM-dd`, and `4-Nov-2020` matches `dd-MMM-yyyy`.
 
-**Two-digit years** fall in 1969–2068: `69` is 1969, `68` is 2068. This is the window Python's `strptime` uses; a MATLAB reader must pass `PivotYear` 1969 to `datetime`, because its default pivot moves with the current year and the two readers would otherwise disagree on the same config.
+**The whole text must match**, from its first to its last character: no surrounding whitespace, no trailing text. Digits are ASCII digits. Text that does not match, and values that are not a date and time that exists (30 February, month 13, hour 24), yield no value.
+
+**A component the format does not set** is year 1900, month 1, day 1, 00:00:00. So `yyyy-MM` on `2025-05` gives the date `2025-05-01`.
+
+**Month names** resolve against the fixed English table `Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec`, not the machine's locale. `Nov`, `NOV` and `nov` are the same month; any other spelling yields no value.
+
+**Outside the subset.** A format is refused with `reference-integrity` when it holds an unquoted ASCII letter that is not part of a token (`yyyy-M-d`, `yyyyMMddTHHmmss`, `DDD`, `SSS`, `hh a`), an unclosed quote, an empty quote (`''`), no token at all, or two tokens for one component (`yyyy-yy`, `MM-MMM`). Quote literal letters: `yyyyMMdd'T'HHmmss`.
 
 ## `normalize`
 

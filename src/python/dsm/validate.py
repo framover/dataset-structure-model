@@ -7,6 +7,7 @@ import jsonschema
 
 from .config import TOKEN, Config
 from .errors import ConfigError
+from .extract import value_format_problem
 from .schemas import CONFIG_SCHEMA, load_schema
 
 DRAFT_SOURCE_TYPES = {"spreadsheet", "database", "api"}
@@ -130,6 +131,11 @@ def _check_filesystem_source(loc_id, source, entity_types, definitions):
             problems.append(f"{loc_id}: extraction for '{ref}' references unknown level '{level_ref}'")
         if isinstance(level_ref, int) and not 0 <= level_ref < len(layout):
             problems.append(f"{loc_id}: extraction for '{ref}' level index {level_ref} is out of range")
+        if "valueFormat" in extraction:
+            format_problem = value_format_problem(extraction["valueFormat"])
+            if format_problem:
+                problems.append(f"{loc_id}: extraction for '{ref}': valueFormat '{extraction['valueFormat']}' is outside the "
+                                f"portable subset: {format_problem}")
         if extraction["method"] == "template":
             tokens = TOKEN.findall(extraction["pattern"])
             templates[ref] = tokens

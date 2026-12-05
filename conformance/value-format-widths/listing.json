@@ -1,0 +1,14 @@
+{
+  "roots": [
+    {
+      "dataLocationIdentifier": "raw",
+      "rootStoragePathIdentifier": "main",
+      "entries": [
+        "c20230115_d2023-1-5_t101500/",
+        "c20230230_d23-01-15_t250000/",
+        "c2023115_d2023-01-15_t1230/",
+        "c20231301_d2023-01-015_t235959/"
+      ]
+    }
+  ]
+}
