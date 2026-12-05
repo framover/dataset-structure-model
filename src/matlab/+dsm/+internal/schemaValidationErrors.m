@@ -79,7 +79,7 @@ function errors = validateNode(value, schema, root, path, errors)
         end
     end
 
-    if isArrayLike(value)
+    if isArrayLike(value) || (declaresArray(schema) && isScalarPrimitive(value))
         items = arrayItems(value);
         if isfield(schema, "minItems") && numel(items) < schema.minItems
             errors(end+1) = sprintf("[%s] has fewer than %d items", path, schema.minItems);
@@ -174,7 +174,7 @@ function tf = typeMatches(value, type)
             case "object"
                 tf = isObjectLike(value);
             case "array"
-                tf = isArrayLike(value);
+                tf = isArrayLike(value) || isScalarPrimitive(value);
             otherwise
                 error("dsm:schema:UnsupportedType", "Unsupported schema type %s", candidate{1})
         end
@@ -196,6 +196,17 @@ function tf = isArrayLike(value)
     % A scalar struct may be a one-element object array; [] may be an empty array.
     tf = iscell(value) || isstruct(value) || ...
         ((isnumeric(value) || islogical(value)) && (isempty(value) || numel(value) > 1));
+end
+
+function tf = isScalarPrimitive(value)
+    % jsondecode returns a one-element array of numbers or booleans, such as
+    % [1] or [true], as a scalar; where the schema asks for an array, a
+    % scalar is that array.
+    tf = (isnumeric(value) || islogical(value)) && isscalar(value);
+end
+
+function tf = declaresArray(schema)
+    tf = isfield(schema, "type") && any(string(schema.type) == "array");
 end
 
 function items = arrayItems(value)

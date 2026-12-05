@@ -34,6 +34,18 @@ classdef ValidatorTest < matlab.unittest.TestCase
             testCase.verifyTrue(any(contains(problems, "ghost")));
         end
 
+        function oneElementEnumOfNumbersOrBooleansIsAnArray(testCase)
+            % jsondecode returns [1] as the scalar 1 and [true] as the scalar true
+            for enumJson = ["[1]", "[true]", "[1, 2]", "[""a""]"]
+                doc = minimalConfigDoc();
+                doc.metadataDefinitions.session_id.validation = jsondecode("{""enum"": " + enumJson + "}");
+                testCase.verifyEmpty(dsm.schemaErrors(doc), enumJson);
+            end
+            definition = struct("dataType", "integer", "validation", jsondecode("{""enum"": [1]}"));
+            testCase.verifyEqual(dsm.internal.validateValue(1, definition), "");
+            testCase.verifyNotEqual(dsm.internal.validateValue(2, definition), "");
+        end
+
         function identityMustBeExactlyOneForm(testCase)
             doc = minimalConfigDoc();
             doc.entityTypes(1).identifierRefs = {"subject_id"};
