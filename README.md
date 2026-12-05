@@ -84,7 +84,7 @@ The schema is not yet stable. It has been exercised on the authors' own layouts,
 
 **1.0 waits for evidence.** It follows once the mapping has been applied to datasets from outside the authors' lab and the core has stopped changing across them. Each such dataset adds an example config and, where it exposed a gap, a conformance case.
 
-Both readers pass every conformance case; CI runs the Python suite, the Python conformance run, and the MATLAB suite on each change. Neither reader is published on a package index yet.
+Both readers pass every conformance case. On each change CI runs the Python suite and the Python conformance run on Python 3.9 and 3.12, the MATLAB suite on R2021a and R2024b, Code Analyzer on the MATLAB reader, the comparison of the MATLAB reader's records by the Python comparator, and the strict documentation build. Neither reader is published on a package index yet.
 
 ## Contributing
 
