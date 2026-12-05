@@ -55,7 +55,7 @@ An implementation returns a value of the field's `dataType`, or `[]` when it can
 | `dsm.compareResults(expected, actual)` | The conformance comparison rules |
 | `dsm.renderReport(config, result)` | Dry-run report text |
 | `dsm.conformance.runCases()`, `runCase`, `exportActual(dir)` | Run the fixtures; export this reader's records for `dsm compare` |
-| `runMatlabTests()` (in `src/matlab`) | The test suite |
+| `runMatlabTests()` (in `src/matlab`) | The test suite. Fails when a test fails, and when a `*Test.m` file in `src/matlab/tests` contributes no test |
 
 ## Verifying the reader
 
