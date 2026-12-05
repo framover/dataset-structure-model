@@ -38,7 +38,7 @@ function errors = validateNode(value, schema, root, path, errors)
     if isfield(schema, "enum") && ~inEnum(value, schema.enum)
         errors(end+1) = sprintf("[%s] %s is not one of the allowed values", path, describe(value));
     end
-    if isfield(schema, "pattern") && isText(value) && isempty(regexp(char(value), schema.pattern, "once"))
+    if isfield(schema, "pattern") && isText(value) && ~dsm.internal.matchesPattern(value, schema.pattern)
         errors(end+1) = sprintf("[%s] '%s' does not match pattern %s", path, char(value), schema.pattern);
     end
     if isfield(schema, "minimum") && isnumeric(value) && isscalar(value) && value < schema.minimum

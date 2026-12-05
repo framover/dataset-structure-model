@@ -336,7 +336,7 @@ classdef Walker < handle
                     complete = true;
                     for pattern = dsm.internal.asCellOfStructs(level.filePatterns)
                         regex = substituteTokens(pattern{1}.pattern, metadata);
-                        matched = candidates(cellfun(@(c) ~isempty(regexp(char(dsm.internal.pathBase(c)), regex, "once")), candidates));
+                        matched = candidates(cellfun(@(c) dsm.internal.matchesPattern(dsm.internal.pathBase(c), regex), candidates));
                         label = string(dsm.internal.getField(pattern{1}, "name", pattern{1}.pattern));
                         if isfield(pattern{1}, "name")
                             files(char(pattern{1}.name)) = matched;

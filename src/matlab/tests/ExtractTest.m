@@ -51,6 +51,17 @@ classdef ExtractTest < matlab.unittest.TestCase
             testCase.verifyNotEqual(dsm.internal.validateValue(11, numeric), "");
         end
 
+        function zeroLengthMatchIsAMatch(testCase)
+            testCase.verifyTrue(dsm.internal.matchesPattern("notes", "^(?!sub-)"));
+            testCase.verifyFalse(dsm.internal.matchesPattern("sub-01", "^(?!sub-)"));
+            testCase.verifyTrue(dsm.internal.matchesPattern("", "^$"));
+            testCase.verifyTrue(dsm.internal.matchesPattern("m110", "\d{3}$"));
+            testCase.verifyFalse(dsm.internal.matchesPattern("m110", "^\d"));
+            definition = struct("dataType", "string", "validation", struct("pattern", "^(?!00)"));
+            testCase.verifyEqual(dsm.internal.validateValue("01", definition), "");
+            testCase.verifyNotEqual(dsm.internal.validateValue("007", definition), "");
+        end
+
         function templateDerivesMatchPattern(testCase)
             config = dsm.Config(minimalConfigDoc());
             doc = config.Document;

@@ -159,7 +159,7 @@ classdef Config
         function tf = isExcluded(obj, level, name) %#ok<INUSD>
             tf = false;
             for pattern = dsm.internal.asCellstr(dsm.internal.getField(level, "excludePatterns", {}))
-                if ~isempty(regexp(char(name), pattern{1}, "once"))
+                if dsm.internal.matchesPattern(name, pattern{1})
                     tf = true;
                     return
                 end
@@ -167,7 +167,7 @@ classdef Config
         end
 
         function tf = nameMatches(obj, level, name)
-            tf = ~isempty(regexp(char(name), obj.matchRegex(level), "once"));
+            tf = dsm.internal.matchesPattern(name, obj.matchRegex(level));
         end
     end
 end

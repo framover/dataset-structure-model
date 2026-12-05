@@ -1,0 +1,39 @@
+{
+  "records": [
+    {
+      "entityType": "subject",
+      "identity": { "subject_id": "007" },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "fileSystemType": "folder",
+          "paths": ["sub-007/"],
+          "files": { "recording": ["sub-007/phantom.bin"] },
+          "isComplete": true
+        }
+      ],
+      "metadata": { "subject_id": "007" },
+      "issues": [
+        { "code": "validation-failed", "message": "subject_id: '007' does not match '^(?!00)'" }
+      ]
+    },
+    {
+      "entityType": "subject",
+      "identity": { "subject_id": "01" },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "fileSystemType": "folder",
+          "paths": ["sub-01/"],
+          "files": { "recording": ["sub-01/run1.bin"] },
+          "isComplete": true
+        }
+      ],
+      "metadata": { "subject_id": "01" }
+    }
+  ],
+  "unmatched": [
+    { "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "path": "notes/", "reason": "excluded" },
+    { "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "path": "sub-02_old/", "reason": "no-match" }
+  ]
+}
