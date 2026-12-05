@@ -22,6 +22,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 - An ancestor inferred from its descendants' names now carries every field of its type those names yield, not only its identity. A cell with no folder gets the recording date and slice number read from its ABF file names; descendants that disagree raise `metadata-conflict`. Both readers implement it; the new `inferred-ancestor-fields` conformance case pins it. Previously the values were evaluated and discarded without an issue.
 
 ### Fixed
+- `dsm.listing.fromDirectory` accepts a relative directory. It removed as many characters from the absolute folder paths that `dir` returns as the argument was long, so a relative path such as `"fd/data"` produced entries made of the tail of the absolute path and all its ancestors. It now takes the absolute path of the directory from the same `dir` call.
 - `valueFormat` accepts a two-digit year (`yy`). The Python reader translated only `yyyy`, so `yyMMdd` failed with `extraction-failed` while the MATLAB reader parsed it; the readers disagreed on the same config.
 - Two-digit years take a fixed pivot, 1969–2068, in both readers. MATLAB's `datetime` default pivot moves with the current year; the reader now passes `PivotYear` 1969.
 - The portable `valueFormat` token subset (`yyyy yy MM dd HH mm ss`, quoted literals) is stated in the schema description and `docs/reference/metadata-extraction.md`; the `extraction-methods` conformance case pins the two-digit year and the pivot.
