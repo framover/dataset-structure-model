@@ -28,9 +28,9 @@
     },
     "metadataDefinitions": {
       "type": "object",
-      "description": "Global dictionary of metadata fields, keyed by field identifier. Each field belongs to one entity type. All references to metadata (identifierRef, metadataRef, template tokens) point to keys in this object; no field is defined anywhere else.",
+      "description": "Global dictionary of metadata fields, keyed by field identifier. Each field belongs to one entity type. All references to metadata (identifierRef, metadataRef, template tokens) point to keys in this object; no field is defined anywhere else. A key starts with a letter, continues with letters, digits and underscores, and is at most 63 characters long, so that every reader can use it as the name of a field or attribute in its language.",
       "propertyNames": {
-        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$"
       },
       "additionalProperties": {
         "$ref": "#/definitions/metadataDefinition"

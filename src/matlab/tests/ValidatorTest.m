@@ -34,6 +34,23 @@ classdef ValidatorTest < matlab.unittest.TestCase
             testCase.verifyTrue(any(contains(problems, "ghost")));
         end
 
+        function fieldNamesThatJsondecodeRenamesAreRefused(testCase)
+            folder = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
+            template = fileread(fullfile(fileparts(mfilename("fullpath")), "minimal_config.json"));
+            longName = string(repmat('a', 1, 64));
+            for name = ["_subject_id", "1st_id", longName]
+                path = fullfile(folder, "renamed.json");
+                writeText(path, strrep(template, "subject_id", name));
+                testCase.verifyError(@() dsm.internal.readConfigJson(path), "dsm:config:schemaValidation", name);
+                testCase.verifyError(@() dsm.loadConfig(path), "dsm:config:schemaValidation", name);
+            end
+            path = fullfile(folder, "kept.json");
+            writeText(path, strrep(template, "subject_id", string(repmat('a', 1, 63))));
+            doc = dsm.internal.readConfigJson(path);
+            testCase.verifyEmpty(dsm.schemaErrors(doc));
+            testCase.verifyEmpty(dsm.referenceProblems(doc));
+        end
+
         function identityMustBeExactlyOneForm(testCase)
             doc = minimalConfigDoc();
             doc.entityTypes(1).identifierRefs = {"subject_id"};
@@ -163,4 +180,10 @@ function writeJson(path, doc)
     fid = fopen(path, "w");
     cleanup = onCleanup(@() fclose(fid));
     fwrite(fid, jsonencode(doc), "char");
+end
+
+function writeText(path, text)
+    fileId = fopen(path, "w");
+    closeFile = onCleanup(@() fclose(fileId));
+    fwrite(fileId, char(text));
 end

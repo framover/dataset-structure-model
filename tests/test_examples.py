@@ -145,6 +145,20 @@ def test_removed_extraction_methods_are_rejected(schema, method):
     assert _errors(schema, doc)
 
 
+@pytest.mark.parametrize("name", ["_sid", "1st", "sub-id", "sub id", "a" * 64, ""])
+def test_field_names_a_reader_cannot_hold_are_rejected(schema, name):
+    doc = minimal_config()
+    doc["metadataDefinitions"][name] = {"name": "extra", "dataType": "string", "ofEntity": "session"}
+    assert _errors(schema, doc)
+
+
+@pytest.mark.parametrize("name", ["s", "session_id", "Session2", "a" * 63])
+def test_field_names_every_reader_can_hold_are_accepted(schema, name):
+    doc = minimal_config()
+    doc["metadataDefinitions"][name] = {"name": "extra", "dataType": "string", "ofEntity": "session"}
+    assert _errors(schema, doc) == []
+
+
 def test_is_available_is_rejected(schema):
     doc = minimal_config()
     doc["dataLocations"][0]["filesystemSource"]["rootStoragePaths"][0]["isAvailable"] = True

@@ -38,6 +38,7 @@ No other top-level keys. Every object in the schema is strict (`additionalProper
 
 - An **object** keyed by identifier (`snake_case`), not an array.
 - Each value: `name`, `dataType`, `ofEntity` (required); optional `title`, `description`, `unit`, `defaultValue`, `validation`.
+- Each key matches `^[A-Za-z][A-Za-z0-9_]{0,62}$`: a letter first, no leading underscore, at most 63 characters.
 - `dataType` ∈ `string, number, integer, date, time, datetime, boolean, array, object`.
 - Give identity fields `validation.pattern`.
 - Do not put extraction rules here.

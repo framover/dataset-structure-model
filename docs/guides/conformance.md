@@ -104,6 +104,7 @@ These are the rules a reader implements; each is exercised by at least one case.
 | `structural-siblings-between-levels` | files of one entity pooled across sibling folders of a structural level between its parent and the file level; a structural folder with nothing matching below it, empty or not, is `no-match` itself |
 | `invalid-reference` | must be refused with `reference-integrity` |
 | `invalid-schema` | must be refused with `schema-validation` |
+| `invalid-field-name` | a `metadataDefinitions` key that starts with an underscore must be refused with `schema-validation`, also by a reader whose JSON decoder renames it |
 
 The cases below describe layouts from outside the authors' lab; each README names the layout's provenance and the gaps it exposes. The gap ids refer to [Validation Against Foreign Datasets](../validation/foreign-datasets.md). Where a layout exposes a gap, the case pins the *current* rules, so a change to the core shows up as a change to an expectation.
 

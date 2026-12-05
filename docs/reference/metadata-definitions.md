@@ -1,6 +1,6 @@
 # metadataDefinitions
 
-`metadataDefinitions` is a top-level object whose keys are metadata field identifiers (`^[A-Za-z_][A-Za-z0-9_]*$`). Each value is a metadata definition. The keys are the shared vocabulary every data location, identity declaration and template token refers to.
+`metadataDefinitions` is a top-level object whose keys are metadata field identifiers (`^[A-Za-z][A-Za-z0-9_]{0,62}$`: a letter first, then letters, digits and underscores, at most 63 characters, so that the key is a valid field or attribute name in every reader's language). Each value is a metadata definition. The keys are the shared vocabulary every data location, identity declaration and template token refers to.
 
 `additionalProperties` is `false` on a definition and on its `validation` object.
 

@@ -10,12 +10,12 @@ function result = runCase(caseDirectory, registry)
         registry (1,1) dsm.ExtractorRegistry = dsm.conformance.fixtureExtractors()
     end
     [~, name] = fileparts(caseDirectory);
-    configDoc = dsm.internal.readJson(fullfile(caseDirectory, "config.json"));
+    configPath = fullfile(caseDirectory, "config.json");
     expected = dsm.internal.readJson(fullfile(caseDirectory, "expected.json"));
 
     if isfield(expected, "error")
         try
-            dsm.validateConfig(configDoc);
+            dsm.validateConfig(dsm.internal.readConfigJson(configPath));
             actual = struct("records", {{}}, "unmatched", {{}});
         catch exception
             if isa(exception, "dsm.ConfigError")
@@ -36,13 +36,14 @@ function result = runCase(caseDirectory, registry)
     end
 
     try
+        configDoc = dsm.internal.readConfigJson(configPath);
         dsm.validateConfig(configDoc);
     catch exception
         result = struct("Name", string(name), "Status", "fail", "Diffs", "config refused: " + string(exception.message));
         return
     end
     listing = dsm.Listing.fromFile(fullfile(caseDirectory, "listing.json"));
-    config = dsm.Config(configDoc, fullfile(caseDirectory, "config.json"));
+    config = dsm.Config(configDoc, configPath);
     walked = dsm.walk(config, listing, registry);
     result = makeResult(name, dsm.compareResults(expected, walked.toStruct("IncludeDetail", false)));
 end

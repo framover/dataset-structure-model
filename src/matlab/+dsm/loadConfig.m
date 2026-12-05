@@ -10,7 +10,7 @@ function config = loadConfig(path, options)
         path (1,1) string
         options.RejectDraft (1,1) logical = true
     end
-    doc = dsm.internal.readJson(path);
+    doc = dsm.internal.readConfigJson(path);
     dsm.validateConfig(doc, "RejectDraft", options.RejectDraft);
     [folder, name] = fileparts(path);
     overlayPath = fullfile(folder, name + ".local.json");
