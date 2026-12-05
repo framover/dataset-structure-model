@@ -1,0 +1,356 @@
+{
+  "records": [
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "+5@+2.50E-1"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "+5@+2.50E-1/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "+5@+2.50E-1",
+        "run": 5,
+        "gain": 0.25
+      }
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "-3@-2"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "-3@-2/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "-3@-2",
+        "run": -3,
+        "gain": -2
+      }
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "007@1.5"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "007@1.5/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "007@1.5",
+        "run": 7,
+        "gain": 1.5
+      }
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "0x10@0x10"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "0x10@0x10/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "0x10@0x10"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "run: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "1,000@nan"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "1,000@nan/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "1,000@nan"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "run: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "12345678901234567890@3i"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "12345678901234567890@3i/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "12345678901234567890@3i"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "run: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "12@1,5"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "12@1,5/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "12@1,5",
+        "run": 12
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "1_000@1_0"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "1_000@1_0/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "1_000@1_0"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "run: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "1e3@1e3"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "1e3@1e3/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "1e3@1e3",
+        "gain": 1000
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "run: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "3.0@.5"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "3.0@.5/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "3.0@.5",
+        "gain": 0.5
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "run: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "8@8."
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "8@8./"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "8@8.",
+        "run": 8
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "9007199254740991@inf"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "9007199254740991@inf/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "9007199254740991@inf",
+        "run": 9007199254740991
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "9007199254740992@Infinity"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "9007199254740992@Infinity/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "9007199254740992@Infinity"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "run: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "gain: no match and no defaultValue"
+        }
+      ]
+    }
+  ],
+  "unmatched": []
+}

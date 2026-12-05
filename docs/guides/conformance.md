@@ -102,6 +102,7 @@ These are the rules a reader implements; each is exercised by at least one case.
 | `extraction-methods` | every declarative method and modifier: slices, groups, whole match, template, fixed, normalize, LDML formats including a two-digit year and its 1969–2068 pivot, integer typing, `defaultValue`, `extraction-failed`, fixed structural level |
 | `function-extractor` | the registry-key contract, null return, `requiresExtractors` |
 | `structural-siblings-between-levels` | files of one entity pooled across sibling folders of a structural level between its parent and the file level; a structural folder with nothing matching below it, empty or not, is `no-match` itself |
+| `integer-and-number-text` | which text is an `integer` and which a `number`: signs, leading zeros, fractions, exponents; a comma, `_`, hex, `nan`, `inf` and an integer beyond ±(2^53 − 1) yield no value |
 | `invalid-reference` | must be refused with `reference-integrity` |
 | `invalid-schema` | must be refused with `schema-validation` |
 

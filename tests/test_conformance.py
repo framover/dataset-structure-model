@@ -252,10 +252,26 @@ def extract(rule, definition, layout, rel_path, known):
     if data_type in ("date", "time", "datetime") and rule.get("valueFormat"):
         value = parse_temporal(value, rule["valueFormat"], data_type)
     elif data_type == "integer":
-        value = int(value)
+        value = integer_from(value)
     elif data_type == "number":
-        value = float(value)
+        value = number_from(value)
     return value
+
+
+def integer_from(value):
+    """Integer text is an optional sign and ASCII digits; the value lies within +/-(2**53 - 1)."""
+    if isinstance(value, str):
+        value = int(value) if re.fullmatch(r"[+-]?[0-9]+", value) else None
+    elif isinstance(value, bool) or not isinstance(value, int):
+        value = int(value) if isinstance(value, float) and value == int(value) else None
+    return value if value is not None and abs(value) < 2**53 else None
+
+
+def number_from(value):
+    """Number text is an optional sign, digits with an optional fraction or a fraction alone, and an optional exponent."""
+    if isinstance(value, str):
+        return float(value) if re.fullmatch(r"[+-]?([0-9]+(\.[0-9]+)?|\.[0-9]+)([eE][+-]?[0-9]+)?", value) else None
+    return None if isinstance(value, bool) else float(value)
 
 
 def evaluate_rules(case, loc_id, rel_path, entity_type, seed):

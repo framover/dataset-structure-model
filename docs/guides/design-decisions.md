@@ -122,6 +122,16 @@ Only a fixed token subset is portable (`yyyy`, `yy`, `MM`, `dd`, `HH`, `mm`, `ss
 
 ---
 
+## Integer and number text has a grammar, and integers stay within ±(2^53 − 1)
+
+Each language's conversion function accepts its own superset of numbers. Python `int` reads `1_000` and non-ASCII digits; `float` reads `nan` and `inf`, which `json.dump` then writes as `NaN` and `Infinity`, which are not JSON. MATLAB `str2double` reads `1,5` as 15 (the comma is a thousands separator), `0x10` as 16 and `3i` as a complex number. A config whose folder names hold such text gave different records in the two readers. The contract therefore fixes the text: an integer is `^[+-]?[0-9]+$`, a number is digits with an optional fraction and exponent. Readers test the text first and convert second. The forms left out are the ones a reader would have to guess at: a decimal comma and a thousands separator look the same.
+
+Integers are limited to ±(2^53 − 1). MATLAB holds every number as a double, as does JavaScript, so two 17-digit folder names that differ in the last digit became one identity and one record in the MATLAB reader. Holding integer fields as `int64` in MATLAB would fix that reader and leave the same loss in any consumer that parses the record JSON into doubles. The limit is the one I-JSON (RFC 7493) gives for interoperable JSON. Text for a larger integer yields no value instead of a rounded one; long identifiers are declared `string`.
+
+The case `integer-and-number-text` pins the grammar and the range.
+
+---
+
 ## Inferred ancestors carry every field their descendants' names hold
 
 An entity type with no level of its own in a location is inferred from the names below it: a subject from its session folders, a cell from its recording files. The names that carry the ancestor's identity usually carry other properties of it too — a date, a sex, a slice number — and the config author declares them with `ofEntity` pointing at the ancestor. Keeping only the identity would drop those values with nothing to show for it, and the only workaround would be to redeclare them on the descendant, where they repeat on every row and no longer describe the thing they belong to. So an inferred ancestor's metadata is the union of its fields over every descendant path that inferred it, with `metadata-conflict` when those paths disagree, exactly as fields are pooled across locations. It is the same principle as a session reading its date from a structural date folder above it, with the value flowing upward instead of downward.

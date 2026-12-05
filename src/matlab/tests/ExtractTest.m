@@ -11,6 +11,18 @@ classdef ExtractTest < matlab.unittest.TestCase
                     {"yyMMdd", "170518", "date", "2017-05-18"}, ...
                     {"yyMMdd", "690518", "date", "1969-05-18"}, ...  % two-digit years: 1969-2068, as strptime
                     {"yyMMdd", "680518", "date", "2068-05-18"}}
+        % {raw value, typed value}; [] is no value
+        integerCase = {{"7", 7}, {"007", 7}, {"+5", 5}, {"-3", -3}, ...
+                       {"9007199254740991", 9007199254740991}, {"-9007199254740991", -9007199254740991}, ...
+                       {"9007199254740992", []}, {"12345678901234567890", []}, ...  % beyond +/-(2^53 - 1)
+                       {"1e3", []}, {"3.0", []}, {"1_000", []}, {"1,000", []}, {"0x10", []}, {" 7", []}, {"", []}, ...
+                       {string(char(1635)), []}, ...                              % a non-ASCII digit
+                       {7, 7}, {3.7, []}, {true, []}, {2^53, []}, {NaN, []}}
+        numberCase = {{"1.5", 1.5}, {"-2", -2}, {"+2.50E-1", 0.25}, {".5", 0.5}, {"1e3", 1000}, {"007", 7}, ...
+                      {"8.", []}, {"1,5", []}, {"1_0", []}, {"0x10", []}, {"nan", []}, {"inf", []}, {"Infinity", []}, {"3i", []}, ...
+                      {"1e999", []}, ...                                          % overflows to infinity
+                      {" 1", []}, {"", []}, ...
+                      {3, 3}, {2.5, 2.5}, {true, []}, {Inf, []}, {NaN, []}, {3i, []}}
     end
 
     methods (Test)
@@ -35,6 +47,16 @@ classdef ExtractTest < matlab.unittest.TestCase
             testCase.verifyEqual(dsm.internal.normalizeValue("  AB ", struct("normalize", "trim")), "AB");
             testCase.verifyEqual(dsm.internal.normalizeValue("AB", struct("normalize", "lowercase")), "ab");
             testCase.verifyEqual(dsm.internal.normalizeValue("ab", struct()), "ab");
+        end
+
+        function integerTextAndValues(testCase, integerCase)
+            value = dsm.internal.coerceValue(integerCase{1}, struct("dataType", "integer"), struct());
+            testCase.verifyEqual(value, integerCase{2});
+        end
+
+        function numberTextAndValues(testCase, numberCase)
+            value = dsm.internal.coerceValue(numberCase{1}, struct("dataType", "number"), struct());
+            testCase.verifyEqual(value, numberCase{2});
         end
 
         function integerTyping(testCase)

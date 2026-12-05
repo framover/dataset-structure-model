@@ -11,7 +11,7 @@ from dsm import (Config, ConfigError, ExtractorRegistry, Listing, compare_result
                  validate_config, walk)
 from dsm.cli import main
 from dsm.conformance import FIXTURE_EXTRACTORS, run_case, run_cases
-from dsm.extract import apply_slice, ldml_to_strftime, normalize, parse_temporal
+from dsm.extract import apply_slice, ldml_to_strftime, normalize, parse_temporal, to_integer, to_number
 from dsm.listing import listing_from_dict, root_from_lines
 
 
@@ -66,6 +66,29 @@ def test_ldml_translation():
     assert ldml_to_strftime("yyyy-MM-dd'T'HH:mm:ss") == "%Y-%m-%dT%H:%M:%S"
     assert ldml_to_strftime("yyMMdd") == "%y%m%d"
     assert ldml_to_strftime("yyyyyy") == "%Y%y"  # the longer token is matched first
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("7", 7), ("007", 7), ("+5", 5), ("-3", -3), ("9007199254740991", 9007199254740991), ("-9007199254740991", -9007199254740991),
+    ("9007199254740992", None), ("12345678901234567890", None),      # beyond +/-(2**53 - 1)
+    ("1e3", None), ("3.0", None), ("1_000", None), ("1,000", None), ("0x10", None), (" 7", None), ("7\n", None), ("", None),
+    ("\u0663", None),                                                 # a non-ASCII digit
+    (7, 7), (7.0, 7), (3.7, None), (True, None), (2**53, None), (float("nan"), None), (None, None),
+])
+def test_integer_text_and_values(raw, expected):
+    assert to_integer(raw) == expected
+    assert type(to_integer(raw)) is type(expected)
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("1.5", 1.5), ("-2", -2.0), ("+2.50E-1", 0.25), (".5", 0.5), ("1e3", 1000.0), ("007", 7.0),
+    ("8.", None), ("1,5", None), ("1_0", None), ("0x10", None), ("nan", None), ("inf", None), ("Infinity", None), ("3i", None),
+    ("1e999", None),                                                  # overflows to infinity
+    (" 1", None), ("", None),
+    (3, 3.0), (2.5, 2.5), (True, None), (float("inf"), None), (float("nan"), None), (None, None),
+])
+def test_number_text_and_values(raw, expected):
+    assert to_number(raw) == expected
 
 
 def test_normalize_modes():

@@ -53,7 +53,7 @@ Each `locations` entry:
 | `files` | No | Files matched per **named** `filePatterns` entry; present exactly when the level declares `filePatterns` |
 | `isComplete` | No | `true` when every `isRequired` pattern matched; present exactly when the level declares `filePatterns` |
 
-`date`, `time` and `datetime` values are ISO 8601 strings; `integer` and `number` values are JSON numbers.
+`date`, `time` and `datetime` values are ISO 8601 strings; `integer` and `number` values are JSON numbers. An `integer` lies within ±(2^53 − 1) and a `number` is finite, so a record never holds `NaN`, `Infinity` or an integer a double cannot represent exactly (see [Integer and number values](metadata-extraction.md#integer-and-number-values)).
 
 ## Issue codes
 

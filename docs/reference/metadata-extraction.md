@@ -71,6 +71,21 @@ A config that uses `function` needs an implementation in every reader that consu
 
 Read the value from a file inside the entity folder (`filePattern`, `contentPath`, `fileFormat`). Outside the core; readers may reject it.
 
+## Integer and number values
+
+For an `integer` or `number` field the extracted text is tested against a fixed grammar and then converted. Text outside the grammar yields no value (the `defaultValue` applies, else `extraction-failed`); a reader does not hand the text to its language's conversion function untested, because those accept different text.
+
+| `dataType` | Text | Value |
+|------------|------|-------|
+| `integer` | an optional sign and ASCII digits: `^[+-]?[0-9]+$` | within ±(2^53 − 1) = ±9007199254740991; text for a larger integer yields no value |
+| `number` | an optional sign, digits with an optional fraction or a fraction alone, an optional exponent: `^[+-]?([0-9]+(\.[0-9]+)?|\.[0-9]+)([eE][+-]?[0-9]+)?$` | a finite double |
+
+So `007` is 7 and `1e3` is the number 1000, while `1e3` and `3.0` are not integers, and `1,5`, `1_000`, `0x10`, `8.`, `nan` and `inf` are neither. No surrounding whitespace: use `normalize: trim`. An identifier that is longer than 15 digits, such as a millisecond timestamp, is a `string`.
+
+The integer range is the one in which every reader language and every JSON consumer holds an integer exactly: MATLAB and JavaScript store numbers as doubles, and I-JSON (RFC 7493) sets the same limit for interoperable JSON.
+
+A `fixed` value or a `function` result that is already a number is used when it fits the type: an `integer` field takes a whole number within the range, a `number` field any finite number. A boolean is not a number.
+
 ## `valueFormat`
 
 For `date`, `time` and `datetime` fields: the pattern the extracted text is parsed with, in **Unicode LDML** notation as used by MATLAB `datetime` and Java — `yyyyMMdd`, `yyyy_MM_dd`, `HH_mm_ss`, `yyyy-MM-dd'T'HHmmss`, `yyMMdd`. Python readers translate to `strftime` directives.
