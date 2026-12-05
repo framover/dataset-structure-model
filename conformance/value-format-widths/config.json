@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "0.1.0",
+  "entityTypes": [
+    {
+      "name": "session",
+      "isPrimary": true,
+      "identifierRef": "session_id"
+    }
+  ],
+  "metadataDefinitions": {
+    "session_id": {
+      "name": "session_id",
+      "dataType": "string",
+      "ofEntity": "session"
+    },
+    "compact": {
+      "name": "compact",
+      "dataType": "date",
+      "ofEntity": "session",
+      "description": "The digits after 'c', as yyyyMMdd."
+    },
+    "dashed": {
+      "name": "dashed",
+      "dataType": "date",
+      "ofEntity": "session",
+      "description": "The text after '_d', as yyyy-MM-dd."
+    },
+    "clock": {
+      "name": "clock",
+      "dataType": "time",
+      "ofEntity": "session",
+      "description": "The digits after '_t', as HHmmss."
+    }
+  },
+  "dataLocations": [
+    {
+      "identifier": "raw",
+      "displayName": "Raw",
+      "dataCategory": "raw",
+      "access": "read",
+      "sourceType": "filesystem",
+      "filesystemSource": {
+        "rootStoragePaths": [
+          {
+            "identifier": "main",
+            "path": "/data/raw"
+          }
+        ],
+        "entityLayout": [
+          {
+            "name": "sessions",
+            "entityType": "session",
+            "matchPattern": "^c\\d+_d[0-9-]+_t\\d+$"
+          }
+        ],
+        "metadataMapping": [
+          {
+            "metadataRef": "session_id",
+            "extraction": {
+              "method": "substring",
+              "pattern": ":",
+              "entityLayoutLevel": "sessions"
+            }
+          },
+          {
+            "metadataRef": "compact",
+            "extraction": {
+              "method": "regex",
+              "pattern": "^c(\\d+)_",
+              "valueFormat": "yyyyMMdd",
+              "entityLayoutLevel": "sessions"
+            }
+          },
+          {
+            "metadataRef": "dashed",
+            "extraction": {
+              "method": "regex",
+              "pattern": "_d([0-9-]+)_",
+              "valueFormat": "yyyy-MM-dd",
+              "entityLayoutLevel": "sessions"
+            }
+          },
+          {
+            "metadataRef": "clock",
+            "extraction": {
+              "method": "regex",
+              "pattern": "_t(\\d+)$",
+              "valueFormat": "HHmmss",
+              "entityLayoutLevel": "sessions"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

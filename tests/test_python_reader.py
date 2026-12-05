@@ -11,7 +11,7 @@ from dsm import (Config, ConfigError, ExtractorRegistry, Listing, compare_result
                  validate_config, walk)
 from dsm.cli import main
 from dsm.conformance import FIXTURE_EXTRACTORS, run_case, run_cases
-from dsm.extract import apply_slice, coerce, ldml_to_strftime, normalize, parse_temporal
+from dsm.extract import apply_slice, coerce, normalize, parse_temporal, value_format_problem, value_format_parts, value_format_regex
 from dsm.listing import listing_from_dict, root_from_lines
 
 
@@ -54,7 +54,7 @@ def test_slices_are_python_slices(spec, expected):
     ("HH_mm_ss", "10_00_00", "time", "10:00:00"),
     ("yyyy-MM-dd'T'HHmmss", "2025-05-23T100000", "datetime", "2025-05-23T10:00:00"),
     ("yyMMdd", "170518", "date", "2017-05-18"),
-    # two-digit years fall in 1969-2068, the strptime window; the MATLAB reader pins the same pivot
+    # two-digit years fall in 1969-2068
     ("yyMMdd", "690518", "date", "1969-05-18"),
     ("yyMMdd", "680518", "date", "2068-05-18"),
     # MMM is an English three-letter month abbreviation, matched without regard to case
@@ -62,7 +62,7 @@ def test_slices_are_python_slices(spec, expected):
     ("yyyy-MMM-dd", "2020-NOV-04", "date", "2020-11-04"),
     ("dd-MMM-yyyy'T'HH-mm-ss", "04-Nov-2020T12-46-06", "datetime", "2020-11-04T12:46:06"),
     ("yyyy-MMM-dd", "2020-nov-04", "date", "2020-11-04"),
-    # a one-digit day or month is accepted around MMM as it is without it, so both readers agree on it
+    # a one-digit day or month is accepted where no digit can touch the token
     ("dd-MMM-yyyy", "4-Nov-2020", "date", "2020-11-04"),
     ("yyyy-MMM-dd", "2020-Nov-4", "date", "2020-11-04"),
     ("dd-MM-yyyy", "4-11-2020", "date", "2020-11-04"),
@@ -76,10 +76,68 @@ def test_unknown_month_abbreviation_is_no_value():
     assert coerce("2020-November-04", {"dataType": "date"}, {"valueFormat": "yyyy-MMM-dd"}) is None
 
 
-def test_ldml_translation():
-    assert ldml_to_strftime("yyyy-MM-dd'T'HH:mm:ss") == "%Y-%m-%dT%H:%M:%S"
-    assert ldml_to_strftime("yyMMdd") == "%y%m%d"
-    assert ldml_to_strftime("yyyyyy") == "%Y%y"  # the longer token is matched first
+@pytest.mark.parametrize("fmt, text, data_type", [
+    ("yyyyMMdd", "2023115", "date"),            # MM and dd touch a numeric token: two digits each
+    ("yyyyMMdd", "202301151", "date"),          # the whole text must match
+    ("HHmmss", "1230", "time"),
+    ("yyyy-MM-dd", "23-01-15", "date"),         # yyyy is four digits
+    ("yyyy-MM-dd", "02023-01-15", "date"),
+    ("yyyy-MM-dd", "2023-01-15 ", "date"),      # no surrounding whitespace
+    ("yyyy-MM-dd", "2023-01-015", "date"),      # at most two digits
+    ("yyyy-MM-dd'T'HHmmss", "2023-01-15t101500", "datetime"),  # a literal is matched exactly
+    ("yyyyMMdd", "20230230", "date"),           # a date that does not exist
+    ("yyyyMMdd", "20231301", "date"),
+    ("HHmmss", "240000", "time"),
+    ("HHmmss", "236000", "time"),
+    ("HHmmss", "235960", "time"),
+    ("yyyyMMdd", "00000101", "date"),           # there is no year 0
+    ("yyyyMMdd", "2023\u0661\u0661\u0660\u0665", "date"),    # digits are ASCII digits
+])
+def test_text_outside_the_value_format_is_no_value(fmt, text, data_type):
+    assert coerce(text, {"dataType": data_type}, {"valueFormat": fmt}) is None
+
+
+def test_value_format_widths_and_defaults():
+    assert value_format_regex(value_format_parts("yyyyMMdd")) == "([0-9]{4})([0-9]{2})([0-9]{2})"
+    assert value_format_regex(value_format_parts("yyyy-MM-dd")) == "([0-9]{4})\\-([0-9]{1,2})\\-([0-9]{1,2})"
+    assert value_format_regex(value_format_parts("dd'T'HHmm")) == "([0-9]{1,2})T([0-9]{2})([0-9]{2})"
+    assert value_format_regex(value_format_parts("dd'1'MM")) == "([0-9]{2})1([0-9]{2})"  # a digit in a literal touches both
+    assert value_format_regex(value_format_parts("ddMMMyyyy")) == "([0-9]{1,2})([A-Za-z]{3})([0-9]{4})"
+    assert value_format_problem("yyyyyy") == "it sets the year more than once"  # yyyy is read before yy
+    # a component the format does not set: year 1900, month 1, day 1, 00:00:00
+    assert parse_temporal("2025-05", "yyyy-MM", "date") == "2025-05-01"
+    assert parse_temporal("0523", "MMdd", "date") == "1900-05-23"
+    assert parse_temporal("10", "HH", "time") == "10:00:00"
+    assert parse_temporal("20250523", "yyyyMMdd", "datetime") == "2025-05-23T00:00:00"
+    assert parse_temporal("2023-1-5", "yyyy-MM-dd", "date") == "2023-01-05"
+
+
+@pytest.mark.parametrize("fmt, reason", [
+    ("yyyy-M-d", "the letter 'M' is not a token"),
+    ("yyyyDDD", "the letter 'D' is not a token"),
+    ("yyyyMMddTHHmmss", "the letter 'T' is not a token"),
+    ("yyyyMMdd'T'HHmmss.SSS", "the letter 'S' is not a token"),
+    ("yyyyMMdd hh a", "the letter 'h' is not a token"),
+    ("yyyy''MM", "'' holds no text"),
+    ("yyyy'MM", "a quote is not closed"),
+    ("--", "it holds no token"),
+    ("yyyy-yy", "it sets the year more than once"),
+    ("MM-MMM", "it sets the month more than once"),
+])
+def test_value_format_outside_the_portable_subset(fmt, reason):
+    assert reason in value_format_problem(fmt)
+    doc = minimal_config()
+    mapping = doc["dataLocations"][0]["filesystemSource"]["metadataMapping"]
+    doc["metadataDefinitions"]["session_date"] = {"name": "session_date", "dataType": "date", "ofEntity": "session"}
+    mapping.append({"metadataRef": "session_date", "extraction": {"method": "substring", "pattern": "0:8", "valueFormat": fmt, "entityLayoutLevel": "sessions"}})
+    with pytest.raises(ConfigError) as e:
+        validate_config(doc)
+    assert e.value.code == "reference-integrity" and reason in str(e.value.problems)
+
+
+def test_portable_value_formats_have_no_problem():
+    for fmt in ("yyyyMMdd", "yyyy_MM_dd", "HH_mm_ss", "yyyy-MM-dd'T'HHmmss", "yyMMdd", "yyyy-MMM-dd", "ddMMyy", "yyyy-MM-dd_HHmmss", "HH:mm"):
+        assert value_format_problem(fmt) is None
 
 
 def test_normalize_modes():

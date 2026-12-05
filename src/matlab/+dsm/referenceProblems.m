@@ -185,6 +185,12 @@ function problems = filesystemProblems(locId, source, entityTypes, definitionKey
         elseif isnumeric(levelRef) && ~isempty(levelRef) && (levelRef < 0 || levelRef >= numel(layout))
             problems(end+1) = sprintf("%s: extraction for '%s' level index %d is out of range", locId, ref, levelRef); %#ok<AGROW>
         end
+        if isfield(extraction, "valueFormat")
+            [~, formatProblem] = dsm.internal.valueFormatParts(extraction.valueFormat);
+            if formatProblem ~= ""
+                problems(end+1) = sprintf("%s: extraction for '%s': valueFormat '%s' is outside the portable subset: %s", locId, ref, extraction.valueFormat, formatProblem); %#ok<AGROW>
+            end
+        end
         if string(extraction.method) == "template"
             tokens = templateTokens(extraction.pattern);
             templates(char(ref)) = tokens;

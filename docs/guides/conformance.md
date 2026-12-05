@@ -102,8 +102,10 @@ These are the rules a reader implements; each is exercised by at least one case.
 | `extraction-methods` | every declarative method and modifier: slices, groups, whole match, template, fixed, normalize, LDML formats including a two-digit year and its 1969–2068 pivot, integer typing, `defaultValue`, `extraction-failed`, fixed structural level |
 | `function-extractor` | the registry-key contract, null return, `requiresExtractors` |
 | `structural-siblings-between-levels` | files of one entity pooled across sibling folders of a structural level between its parent and the file level; a structural folder with nothing matching below it, empty or not, is `no-match` itself |
+| `value-format-widths` | how many digits a `valueFormat` token takes (`yyyyMMdd` against `yyyy-MM-dd`), whole-text matching, and dates and times that do not exist |
 | `invalid-reference` | must be refused with `reference-integrity` |
 | `invalid-schema` | must be refused with `schema-validation` |
+| `invalid-value-format` | a `valueFormat` with a letter outside the token subset (`yyyy-M-d`) must be refused with `reference-integrity` |
 
 The cases below describe layouts from outside the authors' lab; each README names the layout's provenance and the gaps it exposes. The gap ids refer to [Validation Against Foreign Datasets](../validation/foreign-datasets.md). Where a layout exposes a gap, the case pins the *current* rules, so a change to the core shows up as a change to an expectation.
 

@@ -116,9 +116,17 @@ Identifiers are human-chosen and may be renamed. Tools that persist references t
 
 ## Regex portable subset and LDML date formats
 
-Patterns run in MATLAB `regexp` and Python `re`, whose dialects differ (named groups, for one). The schema documents the common subset rather than picking a language. Date formats use Unicode LDML because MATLAB and Java are native to it and the translation to `strftime` is mechanical.
+Patterns run in MATLAB `regexp` and Python `re`, whose dialects differ (named groups, for one). The schema documents the common subset rather than picking a language. Date formats use the notation of Unicode LDML because MATLAB and Java users know it; the readers parse it themselves (see the next entry).
 
-Only a fixed token subset is portable (`yyyy`, `yy`, `MMM`, `MM`, `dd`, `HH`, `mm`, `ss`, quoted literals), because each reader translates or validates them itself, and a token one reader understands and the other does not yields a value in one and an `extraction-failed` issue in the other. Two-digit years take a fixed pivot, 1969–2068, so that both readers place `69` in 1969: `strptime` has this window built in, while MATLAB's default pivot is fifty years before the current year and would give a different century as time passes. Real datasets carry six-digit dates such as `170518`, so `yy` had to be in the subset. They also carry month names, `2020-Nov-04`, so `MMM` is in it too — as English abbreviations resolved against a fixed table in both readers, because a locale-dependent parse would give two readers two answers on one config.
+Only a fixed token subset is portable (`yyyy`, `yy`, `MMM`, `MM`, `dd`, `HH`, `mm`, `ss`, quoted literals), because every reader has to implement each token, and a token one reader understands and the other does not yields a value in one and an `extraction-failed` issue in the other. Two-digit years take a fixed window, 1969–2068, so that `69` is 1969 in every reader and in every year the reader runs: the window Python's `strptime` uses, where MATLAB `datetime` by default pivots fifty years before the current year. Real datasets carry six-digit dates such as `170518`, so `yy` had to be in the subset. They also carry month names, `2020-Nov-04`, so `MMM` is in it too — as English abbreviations resolved against a fixed table in both readers, because a locale-dependent parse would give two readers two answers on one config.
+
+---
+
+## Readers parse `valueFormat` themselves, not with their language's date parser
+
+MATLAB `datetime` reads LDML natively and Python's `strptime` takes a mechanical translation of it, so a reader could hand the format to its language's parser. The two parsers agree on well-formed text and differ on the rest. `strptime` splits `2023115` under `%Y%m%d` into 2023, 11 and 5; `datetime` rejects it. `datetime` reads `23-01-15` under `yyyy-MM-dd` as the year 23, accepts a trailing space, carries month 13 over into the next year when built from parts, and reads every LDML token (`M`, `d`, `DDD`, `SSS`, `a`), most of which have no `strptime` directive. A field that one reader fills and the other reports as `extraction-failed` is the failure the conformance fixtures exist to prevent.
+
+So the contract defines the parse: the format becomes a regular expression with one group per token, the whole text must match it, and the date is built from the groups and checked. Both readers implement that directly, with the same widths, and neither calls a date parser. A numeric two-letter token is two digits when a digit can touch it and one or two when literals fence it. The first half makes `yyyyMMdd` take exactly eight digits. The second keeps `4-11-2020` and `2020-Nov-4` valid, which published datasets use. A format outside the token subset is refused at validation, so an author learns at once that `yyyy-M-d` is not portable. The cases `value-format-widths` and `invalid-value-format` pin this.
 
 ---
 

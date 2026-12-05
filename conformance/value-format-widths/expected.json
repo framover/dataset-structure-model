@@ -1,0 +1,124 @@
+{
+  "records": [
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "c20230115_d2023-1-5_t101500"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "c20230115_d2023-1-5_t101500/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "c20230115_d2023-1-5_t101500",
+        "compact": "2023-01-15",
+        "dashed": "2023-01-05",
+        "clock": "10:15:00"
+      }
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "c20230230_d23-01-15_t250000"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "c20230230_d23-01-15_t250000/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "c20230230_d23-01-15_t250000"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "compact: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "dashed: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "clock: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "c2023115_d2023-01-15_t1230"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "c2023115_d2023-01-15_t1230/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "c2023115_d2023-01-15_t1230",
+        "dashed": "2023-01-15"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "compact: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "clock: no match and no defaultValue"
+        }
+      ]
+    },
+    {
+      "entityType": "session",
+      "identity": {
+        "session_id": "c20231301_d2023-01-015_t235959"
+      },
+      "parents": [],
+      "locations": [
+        {
+          "dataLocationIdentifier": "raw",
+          "rootStoragePathIdentifier": "main",
+          "fileSystemType": "folder",
+          "paths": [
+            "c20231301_d2023-01-015_t235959/"
+          ]
+        }
+      ],
+      "metadata": {
+        "session_id": "c20231301_d2023-01-015_t235959",
+        "clock": "23:59:59"
+      },
+      "issues": [
+        {
+          "code": "extraction-failed",
+          "message": "compact: no match and no defaultValue"
+        },
+        {
+          "code": "extraction-failed",
+          "message": "dashed: no match and no defaultValue"
+        }
+      ]
+    }
+  ],
+  "unmatched": []
+}

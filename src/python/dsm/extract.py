@@ -5,67 +5,124 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from .config import TOKEN, Config
 
-LDML_TOKENS = [("yyyy", "%Y"), ("yy", "%y"), ("MM", "%m"), ("dd", "%d"), ("HH", "%H"), ("mm", "%M"), ("ss", "%S")]
 TEMPORAL = ("date", "time", "datetime")
 MONTH_ABBREVIATIONS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-# What each portable token matches in the text. The numeric two-letter tokens accept one digit because
-# strptime and MATLAB datetime both do; the regex only has to find the MMM spans, the parser types the rest.
-_TOKEN_REGEX = {"yyyy": r"\d{4}", "yy": r"\d{2}", "MMM": r"[A-Za-z]{3}",
-                "MM": r"\d{1,2}", "dd": r"\d{1,2}", "HH": r"\d{1,2}", "mm": r"\d{1,2}", "ss": r"\d{1,2}"}
-# tried longest first, so yyyy is read before yy and MMM before MM
-_TOKENS_LONGEST_FIRST = sorted(_TOKEN_REGEX, key=len, reverse=True)
+# The portable valueFormat tokens and the component each one sets; tried longest first, so that
+# yyyy is read before yy and MMM before MM.
+VALUE_FORMAT_TOKENS = {"yyyy": "year", "MMM": "month", "yy": "year", "MM": "month", "dd": "day",
+                       "HH": "hour", "mm": "minute", "ss": "second"}
 
 
-def _format_parts(fmt: str):
+def value_format_parts(fmt: str) -> List[Tuple[str, str]]:
     """Split a valueFormat into ("token", name) and ("literal", text) parts, in order.
 
-    A quoted literal keeps its quotes in text so the parts can be joined back into a format.
+    Raises ValueError, with the reason, for a format outside the portable subset: a letter that is
+    not a token and not quoted, an unclosed or empty quote, no token at all, or two tokens for one
+    component.
     """
     parts, i = [], 0
     while i < len(fmt):
         if fmt[i] == "'":
-            end = fmt.index("'", i + 1)
-            parts.append(("literal", fmt[i:end + 1]))
+            end = fmt.find("'", i + 1)
+            if end == -1:
+                raise ValueError("a quote is not closed")
+            if end == i + 1:
+                raise ValueError("'' holds no text")
+            parts.append(("literal", fmt[i + 1:end]))
             i = end + 1
             continue
-        for token in _TOKENS_LONGEST_FIRST:
+        for token in VALUE_FORMAT_TOKENS:
             if fmt.startswith(token, i):
                 parts.append(("token", token))
                 i += len(token)
                 break
         else:
+            if fmt[i].isascii() and fmt[i].isalpha():
+                raise ValueError(f"the letter '{fmt[i]}' is not a token; put literal letters in single quotes")
             parts.append(("literal", fmt[i]))
             i += 1
+    components = [VALUE_FORMAT_TOKENS[text] for kind, text in parts if kind == "token"]
+    if not components:
+        raise ValueError("it holds no token")
+    repeated = sorted({c for c in components if components.count(c) > 1})
+    if repeated:
+        raise ValueError(f"it sets the {repeated[0]} more than once")
     return parts
 
 
-def months_as_numbers(text: str, fmt: str) -> Tuple[str, str]:
-    """Replace each English month abbreviation an `MMM` token denotes with its two-digit number.
+def value_format_problem(fmt: str) -> Optional[str]:
+    """Why a valueFormat is outside the portable subset, or None when it is inside."""
+    try:
+        value_format_parts(fmt)
+    except ValueError as error:
+        return str(error)
+    return None
 
-    The whole format is matched against the text, one group per token, so the abbreviation is found
-    wherever the parsers' leniency puts it: a one-digit day before `MMM` parses in MATLAB and must
-    parse here too. Resolving the name against a fixed English table, without regard to case, keeps
-    strptime's locale-dependent `%b` out of the readers; MATLAB's reader passes Locale en_US for the
-    same reason. Text that does not fit the format, or an unknown name, raises ValueError, which
-    coerce() turns into no value.
+
+def value_format_regex(parts: List[Tuple[str, str]]) -> str:
+    """The regular expression the whole text must match, one group per token.
+
+    yyyy is four digits, yy two, MMM three letters. A two-letter numeric token is exactly two
+    digits when a digit can stand directly before or after it (another numeric token, or a digit in
+    a literal), because nothing else says where it ends. Otherwise it is one or two digits.
     """
-    if "MMM" not in fmt:
-        return text, fmt
-    parts = _format_parts(fmt)
-    regex = "".join(f"({_TOKEN_REGEX[part]})" if kind == "token" else re.escape(part.strip("'"))
-                    for kind, part in parts)
-    match = re.fullmatch(regex, text)
+    def digit_next_to(index: int, side: int) -> bool:
+        neighbour = index + side
+        if not 0 <= neighbour < len(parts):
+            return False
+        kind, text = parts[neighbour]
+        if kind == "token":
+            return text != "MMM"
+        return (text[0] if side == 1 else text[-1]).isdigit()
+
+    out = []
+    for index, (kind, text) in enumerate(parts):
+        if kind == "literal":
+            out.append(re.escape(text))
+        elif text == "yyyy":
+            out.append("([0-9]{4})")
+        elif text == "yy":
+            out.append("([0-9]{2})")
+        elif text == "MMM":
+            out.append("([A-Za-z]{3})")
+        elif digit_next_to(index, -1) or digit_next_to(index, 1):
+            out.append("([0-9]{2})")
+        else:
+            out.append("([0-9]{1,2})")
+    return "".join(out)
+
+
+def parse_temporal(text: str, fmt: str, data_type: str) -> str:
+    """Parse text with a valueFormat and return the ISO 8601 string for the data type.
+
+    The whole text must match the format. A component the format does not set is year 1900,
+    month 1, day 1, 00:00:00. A two-digit year lies in 1969-2068. Month names are the English
+    three-letter abbreviations, in any letter case. Raises ValueError when the format is not
+    portable, the text does not match, or the values are not a date and time that exists.
+    """
+    parts = value_format_parts(fmt)
+    match = re.fullmatch(value_format_regex(parts), text)
     if match is None:
         raise ValueError(f"{text!r} does not match the format {fmt!r}")
-    tokens = [part for kind, part in parts if kind == "token"]
-    for group, token in reversed(list(enumerate(tokens, start=1))):  # from the end, so earlier spans stay valid
+    fields = {"year": 1900, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0}
+    tokens = [name for kind, name in parts if kind == "token"]
+    for token, raw in zip(tokens, match.groups()):
         if token == "MMM":
-            name = match.group(group).capitalize()
+            name = raw.capitalize()
             if name not in MONTH_ABBREVIATIONS:
-                raise ValueError(f"{match.group(group)!r} is not an English month abbreviation")
-            start, end = match.span(group)
-            text = text[:start] + f"{MONTH_ABBREVIATIONS.index(name) + 1:02d}" + text[end:]
-    return text, "".join("MM" if (kind, part) == ("token", "MMM") else part for kind, part in parts)
+                raise ValueError(f"{raw!r} is not an English month abbreviation")
+            value = MONTH_ABBREVIATIONS.index(name) + 1
+        elif token == "yy":
+            value = int(raw) + (1900 if int(raw) >= 69 else 2000)
+        else:
+            value = int(raw)
+        fields[VALUE_FORMAT_TOKENS[token]] = value
+    parsed = dt.datetime(**fields)
+    if data_type == "date":
+        return parsed.date().isoformat()
+    if data_type == "time":
+        return parsed.time().isoformat()
+    return parsed.isoformat()
 
 
 class ExtractorRegistry:
@@ -91,35 +148,6 @@ class ExtractorRegistry:
 
     def keys(self):
         return sorted(self._functions)
-
-
-def ldml_to_strftime(fmt: str) -> str:
-    out, i = "", 0
-    while i < len(fmt):
-        if fmt[i] == "'":
-            end = fmt.index("'", i + 1)
-            out += fmt[i + 1:end]
-            i = end + 1
-            continue
-        for token, directive in LDML_TOKENS:
-            if fmt.startswith(token, i):
-                out += directive
-                i += len(token)
-                break
-        else:
-            out += fmt[i]
-            i += 1
-    return out
-
-
-def parse_temporal(text: str, fmt: str, data_type: str) -> str:
-    text, fmt = months_as_numbers(text, fmt)
-    parsed = dt.datetime.strptime(text, ldml_to_strftime(fmt))
-    if data_type == "date":
-        return parsed.date().isoformat()
-    if data_type == "time":
-        return parsed.time().isoformat()
-    return parsed.isoformat()
 
 
 def apply_slice(text: str, spec: str) -> str:
