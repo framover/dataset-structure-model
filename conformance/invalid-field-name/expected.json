@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "schema-validation",
+    "message": "The metadataDefinitions key '_subject_id' does not match ^[A-Za-z][A-Za-z0-9_]{0,62}$: a field name starts with a letter."
+  }
+}

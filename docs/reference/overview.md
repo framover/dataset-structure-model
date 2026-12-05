@@ -66,7 +66,7 @@ Semantic relationships between entity types, independent of physical storage.
 |--|--|
 | Type | `object` (identifier keys → metadata definition objects) |
 
-Global dictionary of metadata fields. Keys match `^[A-Za-z_][A-Za-z0-9_]*$` and are what `identifierRef`, `metadataRef` and `{token}` references point to. See [metadataDefinitions](metadata-definitions.md).
+Global dictionary of metadata fields. Keys match `^[A-Za-z][A-Za-z0-9_]{0,62}$` (a letter first, at most 63 characters) and are what `identifierRef`, `metadataRef` and `{token}` references point to. See [metadataDefinitions](metadata-definitions.md).
 
 ---
 

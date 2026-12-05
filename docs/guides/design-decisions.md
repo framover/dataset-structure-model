@@ -122,6 +122,14 @@ Only a fixed token subset is portable (`yyyy`, `yy`, `MM`, `dd`, `HH`, `mm`, `ss
 
 ---
 
+## Field names are identifiers every reader language can hold
+
+A key of `metadataDefinitions` matches `^[A-Za-z][A-Za-z0-9_]{0,62}$`. Readers use the key as the name of a struct field, attribute or column, and the intersection of what the reader languages allow is narrower than "letters, digits and underscores": a MATLAB identifier cannot start with an underscore and is at most 63 characters long. MATLAB `jsondecode` does not fail on a key outside that; it renames it (`_sid` becomes `x_sid`, a longer key is cut), after which the references to it no longer resolve. Restricting the names costs nothing a dataset needs, where keeping the wider pattern would have meant a MATLAB reader that carries every record as a name-value map.
+
+A reader whose decoder renames keys must still refuse the config as `schema-validation`, so the MATLAB reader looks each decoded key up in the file text (`dsm.internal.readConfigJson`). The case `invalid-field-name` pins the refusal.
+
+---
+
 ## Inferred ancestors carry every field their descendants' names hold
 
 An entity type with no level of its own in a location is inferred from the names below it: a subject from its session folders, a cell from its recording files. The names that carry the ancestor's identity usually carry other properties of it too — a date, a sex, a slice number — and the config author declares them with `ofEntity` pointing at the ancestor. Keeping only the identity would drop those values with nothing to show for it, and the only workaround would be to redeclare them on the descendant, where they repeat on every row and no longer describe the thing they belong to. So an inferred ancestor's metadata is the union of its fields over every descendant path that inferred it, with `metadata-conflict` when those paths disagree, exactly as fields are pooled across locations. It is the same principle as a session reading its date from a structural date folder above it, with the value flowing upward instead of downward.
