@@ -103,4 +103,6 @@ Patterns must behave the same in MATLAB `regexp` and Python `re`. Stay inside th
 - No lookbehind, no possessive or atomic groups, no inline flags other than `(?i)`.
 - Escape literal dots: `\.tif$`, not `.tif$`.
 
+A pattern matches when the expression matches anywhere in the text (a search, not a full match; anchor with `^` and `$`). A match of length zero is a match: `^(?!sub-)` matches every name that does not start with `sub-`. MATLAB `regexp` reports such a match only with the `emptymatch` option.
+
 Template tokens `{token}` are substituted before a pattern is used as a regex; braces containing only digits and commas are quantifiers.

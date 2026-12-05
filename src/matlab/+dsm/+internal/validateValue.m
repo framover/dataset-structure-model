@@ -19,7 +19,7 @@ function problem = validateValue(value, definition)
     end
     if ischar(value) || isstring(value)
         text = char(value);
-        if isfield(rules, "pattern") && isempty(regexp(text, rules.pattern, "once"))
+        if isfield(rules, "pattern") && ~dsm.internal.matchesPattern(text, rules.pattern)
             problem = sprintf("'%s' does not match %s", text, rules.pattern);
         elseif isfield(rules, "minLength") && strlength(text) < rules.minLength
             problem = sprintf("'%s' is shorter than %d", text, rules.minLength);

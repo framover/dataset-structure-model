@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.1.0",
+  "entityTypes": [
+    { "name": "subject", "isPrimary": true, "identifierRef": "subject_id" }
+  ],
+  "metadataDefinitions": {
+    "subject_id": { "name": "subject_id", "dataType": "string", "ofEntity": "subject", "description": "Digits after 'sub-'. An id that starts with 00 is reserved for phantoms.", "validation": { "pattern": "^(?!00)" } }
+  },
+  "dataLocations": [
+    {
+      "identifier": "raw",
+      "displayName": "Raw",
+      "dataCategory": "raw",
+      "access": "read",
+      "sourceType": "filesystem",
+      "filesystemSource": {
+        "rootStoragePaths": [ { "identifier": "main", "path": "/data/raw" } ],
+        "entityLayout": [
+          { "name": "subjects", "entityType": "subject", "matchPattern": "^(?!.*_old$)", "excludePatterns": ["^(?!sub-)"],
+            "filePatterns": [
+              { "name": "recording", "pattern": "^(?!\\.)(?=.*\\.bin$)" }
+            ] }
+        ],
+        "metadataMapping": [
+          { "metadataRef": "subject_id", "extraction": { "method": "regex", "pattern": "^sub-(\\d+)", "entityLayoutLevel": "subjects" } }
+        ]
+      }
+    }
+  ]
+}
