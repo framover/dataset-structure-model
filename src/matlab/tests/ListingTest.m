@@ -28,6 +28,19 @@ classdef ListingTest < matlab.unittest.TestCase
             testCase.verifyEqual(cellfun(@(u) u.path, result.Unmatched), "temp/");
         end
 
+        function directorySnapshotAcceptsARelativePath(testCase)
+            parent = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
+            mkdir(fullfile(parent, "data", "m110", "20250523_baseline"));
+            fclose(fopen(fullfile(parent, "data", "m110", "20250523_baseline", "movie.tif"), "w"));
+            fclose(fopen(fullfile(parent, "data", ".hidden"), "w"));
+            expected = {'.hidden', 'm110/', 'm110/20250523_baseline/', 'm110/20250523_baseline/movie.tif'};
+            testCase.applyFixture(matlab.unittest.fixtures.CurrentFolderFixture(parent));
+            for directory = ["data", "data/", "./data", fullfile(parent, "data"), fullfile(parent, "data") + "/"]
+                root = dsm.listing.fromDirectory("raw", "main", directory);
+                testCase.verifyEqual(root.Entries, expected, directory);
+            end
+        end
+
         function listingRoundTripsThroughJson(testCase)
             listing = dsm.Listing({dsm.Listing.makeRoot("raw", "main", {'a/b.txt'})}, "lab");
             decoded = jsondecode(listing.toJson());
