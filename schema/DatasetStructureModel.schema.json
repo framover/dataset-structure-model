@@ -120,7 +120,7 @@
           "type": "string",
           "enum": ["string", "number", "integer", "date", "time", "datetime", "boolean", "array", "object"],
           "default": "string",
-          "description": "Type of the extracted value. Readers parse date, time and datetime values using the extraction rule's valueFormat."
+          "description": "Type of the extracted value. Readers parse date, time and datetime values using the extraction rule's valueFormat. integer: the text is an optional sign and ASCII digits, and the value lies within +/-(2^53 - 1). number: the text is an optional sign, digits with an optional fraction (or a fraction alone) and an optional exponent, and the value is finite. Text outside these forms yields no value."
         },
         "unit": {
           "type": "string",

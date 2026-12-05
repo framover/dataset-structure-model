@@ -38,7 +38,7 @@ No other top-level keys. Every object in the schema is strict (`additionalProper
 
 - An **object** keyed by identifier (`snake_case`), not an array.
 - Each value: `name`, `dataType`, `ofEntity` (required); optional `title`, `description`, `unit`, `defaultValue`, `validation`.
-- `dataType` ∈ `string, number, integer, date, time, datetime, boolean, array, object`.
+- `dataType` ∈ `string, number, integer, date, time, datetime, boolean, array, object`. `integer` text is a sign and digits only and at most ±(2^53 − 1); `number` text is digits with an optional fraction and exponent. An identifier longer than 15 digits, or one with leading zeros that matter, is a `string`.
 - Give identity fields `validation.pattern`.
 - Do not put extraction rules here.
 

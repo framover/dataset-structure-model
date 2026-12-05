@@ -1,5 +1,6 @@
 """The extraction contract: evaluate metadataMapping rules on one entity path."""
 import datetime as dt
+import math
 import re
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
@@ -83,6 +84,53 @@ def normalize(value: str, rule: dict) -> str:
     return value
 
 
+INTEGER_TEXT = re.compile(r"[+-]?[0-9]+")
+NUMBER_TEXT = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+MAX_SAFE_INTEGER = 2**53 - 1  # the largest integer every reader language and JSON consumer holds exactly
+
+
+def to_integer(value: Any) -> Optional[int]:
+    """The integer a raw value stands for, or None.
+
+    Text must be an optional sign and ASCII digits. A number must be whole. The result lies
+    within +/-(2**53 - 1). int() alone accepts more ("1_000", non-ASCII digits, any magnitude)
+    than other readers can.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        if not INTEGER_TEXT.fullmatch(value):
+            return None
+        value = int(value)
+    elif isinstance(value, float):
+        if not value.is_integer():
+            return None
+        value = int(value)
+    elif not isinstance(value, int):
+        return None
+    return value if abs(value) <= MAX_SAFE_INTEGER else None
+
+
+def to_number(value: Any) -> Optional[float]:
+    """The finite number a raw value stands for, or None.
+
+    Text must be an optional sign, digits with an optional fraction (or a fraction alone) and an
+    optional exponent. float() alone accepts more ("1_0", "nan", "inf") than other readers can,
+    and NaN and Infinity are not JSON numbers.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        if not NUMBER_TEXT.fullmatch(value):
+            return None
+        value = float(value)
+    elif isinstance(value, int):
+        value = float(value)
+    elif not isinstance(value, float):
+        return None
+    return value if math.isfinite(value) else None
+
+
 def coerce(value: Any, definition: dict, rule: dict) -> Any:
     """Type a raw extracted value per the definition's dataType. None when it cannot be typed."""
     data_type = definition.get("dataType", "string")
@@ -92,13 +140,13 @@ def coerce(value: Any, definition: dict, rule: dict) -> Any:
                 return parse_temporal(value, rule["valueFormat"], data_type)
             return value
         if data_type == "integer":
-            return int(value)
+            return to_integer(value)
         if data_type == "number":
-            return float(value)
+            return to_number(value)
         if data_type == "boolean":
             return value if isinstance(value, bool) else str(value).strip().lower() in ("true", "1", "yes")
         return value
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError):
         return None
 
 
