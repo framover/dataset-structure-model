@@ -28,7 +28,7 @@ pip install -r requirements-docs.txt
 matlab -nouserpath -batch "addpath('src/matlab'); runMatlabTests()"
 ```
 
-`-nouserpath` keeps a personal `startup.m` out of the run. The cross-language check — MATLAB records judged by the Python comparator — is described in the [MATLAB API](../api/matlab.md#verifying-the-reader).
+`-nouserpath` keeps a personal `startup.m` out of the run. `checkMatlabCode()` (also in `src/matlab`) runs Code Analyzer on the reader and its tests and fails on any message; CI runs it on R2024b. The cross-language check — MATLAB records judged by the Python comparator — is described in the [MATLAB API](../api/matlab.md#verifying-the-reader).
 
 ---
 
