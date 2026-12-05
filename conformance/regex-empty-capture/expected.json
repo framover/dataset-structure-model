@@ -1,0 +1,43 @@
+{
+  "records": [
+    {
+      "entityType": "subject",
+      "identity": { "subject_id": "01" },
+      "parents": [],
+      "locations": [
+        { "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "fileSystemType": "folder", "paths": ["sub-01/"] }
+      ],
+      "metadata": { "subject_id": "01", "suffix": "none", "wave": 0 },
+      "issues": [ { "code": "extraction-failed", "message": "cohort: no match and no defaultValue" } ]
+    },
+    {
+      "entityType": "subject",
+      "identity": { "subject_id": "02" },
+      "parents": [],
+      "locations": [
+        { "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "fileSystemType": "folder", "paths": ["sub-02_c3/"] }
+      ],
+      "metadata": { "subject_id": "02", "cohort": "3", "suffix": "_c3", "wave": 0 }
+    },
+    {
+      "entityType": "subject",
+      "identity": { "subject_id": "03" },
+      "parents": [],
+      "locations": [
+        { "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "fileSystemType": "folder", "paths": ["sub-03_c/"] }
+      ],
+      "metadata": { "subject_id": "03", "suffix": "_c", "wave": 0 },
+      "issues": [ { "code": "extraction-failed", "message": "cohort: no match and no defaultValue" } ]
+    },
+    {
+      "entityType": "subject",
+      "identity": { "subject_id": "04" },
+      "parents": [],
+      "locations": [
+        { "dataLocationIdentifier": "raw", "rootStoragePathIdentifier": "main", "fileSystemType": "folder", "paths": ["sub-04_c1_w2/"] }
+      ],
+      "metadata": { "subject_id": "04", "cohort": "1", "suffix": "_c1_w2", "wave": 2 }
+    }
+  ],
+  "unmatched": []
+}

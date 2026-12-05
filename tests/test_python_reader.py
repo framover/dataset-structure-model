@@ -11,7 +11,7 @@ from dsm import (Config, ConfigError, ExtractorRegistry, Listing, compare_result
                  validate_config, walk)
 from dsm.cli import main
 from dsm.conformance import FIXTURE_EXTRACTORS, run_case, run_cases
-from dsm.extract import apply_slice, ldml_to_strftime, normalize, parse_temporal
+from dsm.extract import apply_slice, first_capture_group, ldml_to_strftime, normalize, parse_temporal, regex_value
 from dsm.listing import listing_from_dict, root_from_lines
 
 
@@ -66,6 +66,39 @@ def test_ldml_translation():
     assert ldml_to_strftime("yyyy-MM-dd'T'HH:mm:ss") == "%Y-%m-%dT%H:%M:%S"
     assert ldml_to_strftime("yyMMdd") == "%y%m%d"
     assert ldml_to_strftime("yyyyyy") == "%Y%y"  # the longer token is matched first
+
+
+@pytest.mark.parametrize("pattern, text, expected", [
+    (r"^sub-(\d+)", "sub-01", "01"),                    # first capture group
+    (r"^sub-\d+", "sub-01_c3", "sub-01"),               # no group: the whole match
+    (r"^a(\d+)$|^b\d+$", "b2", None),                   # the only group takes no part in the match
+    (r"(x)?(\d+)", "12", None),                         # the first group is absent, a later one is not
+    (r"^a(\d*)$", "a", None),                           # the group captures nothing
+    (r"^(?!sub-)", "notes", None),                      # a zero-length whole match
+    (r"^(?:ses|run)-(\d+)", "run-7", "7"),              # (?: is not a capture group
+    (r"^[(](\d+)[)]", "(12)", "12"),                    # a parenthesis in a bracket class is not a group
+    (r"^\((\d+)\)", "(12)", "12"),                     # nor is an escaped one
+    (r"^zzz", "abc", None),                             # no match
+])
+def test_regex_value(pattern, text, expected):
+    assert regex_value(text, pattern) == expected
+
+
+@pytest.mark.parametrize("pattern, expected", [
+    (r"^sub-\d+", "none"),
+    (r"^sub-(\d+)", "top"),
+    (r"^(?:sub|m)-(\d+)", "top"),                        # after a non-capturing group, not inside it
+    (r"(?i)^(?!x)(\d+)", "top"),                         # after an inline flag and a lookahead
+    (r"^sub-\d+(?:_c(\d+))?", "nested"),                 # inside a non-capturing group
+    (r"^(?=.*_c(\d+))", "nested"),                       # inside a lookahead
+    (r"^(sub-(\d+))", "top"),                            # the first group is the outer one
+    (r"^\(x\)[(](\d+)", "top"),                         # escaped and bracketed parentheses open no group
+    (r"^[]()]+\d", "none"),                              # a "]" right after "[" is a literal
+    (r"^[^]()]+\d", "none"),
+])
+def test_first_capture_group(pattern, expected):
+    assert first_capture_group(pattern) == expected
+    assert (expected == "none") == (__import__("re").compile(pattern).groups == 0)
 
 
 def test_normalize_modes():

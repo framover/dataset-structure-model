@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "reference-integrity",
+    "message": "The config validates against the schema, but the first capture group of the cohort rule, '^sub-\\d+(?:_c(\\d+))?', is inside the non-capturing group '(?:...)'."
+  }
+}

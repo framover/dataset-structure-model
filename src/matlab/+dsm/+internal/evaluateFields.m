@@ -95,15 +95,10 @@ function [value, unresolvedKey] = evaluateRule(rule, definition, levelNames, rel
             if method == "substring"
                 raw = dsm.internal.applySlice(component, rule.pattern);
             else
-                if ~dsm.internal.matchesPattern(component, rule.pattern)
+                raw = dsm.internal.regexValue(component, rule.pattern);
+                if raw == ""
                     value = [];
                     return
-                end
-                tokens = regexp(char(component), rule.pattern, "tokens", "once");
-                if isempty(tokens)
-                    raw = string(regexp(char(component), rule.pattern, "match", "once"));
-                else
-                    raw = string(tokens{1});
                 end
             end
     end

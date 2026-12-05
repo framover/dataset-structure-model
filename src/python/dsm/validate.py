@@ -7,6 +7,7 @@ import jsonschema
 
 from .config import TOKEN, Config
 from .errors import ConfigError
+from .extract import first_capture_group
 from .schemas import CONFIG_SCHEMA, load_schema
 
 DRAFT_SOURCE_TYPES = {"spreadsheet", "database", "api"}
@@ -130,6 +131,9 @@ def _check_filesystem_source(loc_id, source, entity_types, definitions):
             problems.append(f"{loc_id}: extraction for '{ref}' references unknown level '{level_ref}'")
         if isinstance(level_ref, int) and not 0 <= level_ref < len(layout):
             problems.append(f"{loc_id}: extraction for '{ref}' level index {level_ref} is out of range")
+        if extraction["method"] == "regex" and first_capture_group(extraction["pattern"]) == "nested":
+            problems.append(f"{loc_id}: extraction for '{ref}': the first capture group of '{extraction['pattern']}' is inside "
+                            "another group; move it out, readers extract only a group that is not nested")
         if extraction["method"] == "template":
             tokens = TOKEN.findall(extraction["pattern"])
             templates[ref] = tokens

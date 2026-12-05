@@ -122,6 +122,16 @@ Only a fixed token subset is portable (`yyyy`, `yy`, `MM`, `dd`, `HH`, `mm`, `ss
 
 ---
 
+## A `regex` rule extracts the first capture group, at the top level, and empty text is no value
+
+The value of a `regex` rule is the text of the first capture group, or of the whole match when the pattern has none. Two properties of MATLAB `regexp` shape the rest of the rule, because a reader in any language has to give the value the MATLAB reader can give.
+
+`regexp` returns a token only for a group that is not inside another group, capturing or not: for `(?:_c(\d+))?` on `sub-02_c3` it returns no token, where Python `re` returns `3` as group 1. So the first capture group of a rule must be at the top level, and both readers refuse a rule where it is nested (`reference-integrity`, case `invalid-nested-capture-group`). Refusing is preferred to defining "groups inside other groups do not count", which would make `(?:_c(\d+))?` silently extract `_c3`.
+
+`regexp` cannot tell a group that took no part in the match from a group that captured the empty string: both come back as an empty token, or as no token at all when the pattern has a single group. So the rule is written on the text: empty text is no value, whichever way it arose, and the `defaultValue` applies. The case `regex-empty-capture` pins the three ways (absent group, empty capture, zero-length whole match).
+
+---
+
 ## Inferred ancestors carry every field their descendants' names hold
 
 An entity type with no level of its own in a location is inferred from the names below it: a subject from its session folders, a cell from its recording files. The names that carry the ancestor's identity usually carry other properties of it too — a date, a sex, a slice number — and the config author declares them with `ofEntity` pointing at the ancestor. Keeping only the identity would drop those values with nothing to show for it, and the only workaround would be to redeclare them on the descendant, where they repeat on every row and no longer describe the thing they belong to. So an inferred ancestor's metadata is the union of its fields over every descendant path that inferred it, with `metadata-conflict` when those paths disagree, exactly as fields are pooled across locations. It is the same principle as a session reading its date from a structural date folder above it, with the value flowing upward instead of downward.

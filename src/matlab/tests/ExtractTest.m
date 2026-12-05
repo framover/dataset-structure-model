@@ -11,6 +11,28 @@ classdef ExtractTest < matlab.unittest.TestCase
                     {"yyMMdd", "170518", "date", "2017-05-18"}, ...
                     {"yyMMdd", "690518", "date", "1969-05-18"}, ...  % two-digit years: 1969-2068, as strptime
                     {"yyMMdd", "680518", "date", "2068-05-18"}}
+        % {pattern, text, value}; "" is no value
+        regexCase = {{"^sub-(\d+)", "sub-01", "01"}, ...         % first capture group
+                     {"^sub-\d+", "sub-01_c3", "sub-01"}, ...    % no group: the whole match
+                     {"^a(\d+)$|^b\d+$", "b2", ""}, ...          % the only group takes no part in the match
+                     {"(x)?(\d+)", "12", ""}, ...                % the first group is absent, a later one is not
+                     {"^a(\d*)$", "a", ""}, ...                  % the group captures nothing
+                     {"^(?!sub-)", "notes", ""}, ...             % a zero-length whole match
+                     {"^(?:ses|run)-(\d+)", "run-7", "7"}, ...   % (?: is not a capture group
+                     {"^[(](\d+)[)]", "(12)", "12"}, ...         % a parenthesis in a bracket class is not a group
+                     {"^\((\d+)\)", "(12)", "12"}, ...          % nor is an escaped one
+                     {"^zzz", "abc", ""}}                        % no match
+        % {pattern, where its first capture group sits}
+        groupCase = {{"^sub-\d+", "none"}, ...
+                     {"^sub-(\d+)", "top"}, ...
+                     {"^(?:sub|m)-(\d+)", "top"}, ...            % after a non-capturing group, not inside it
+                     {"(?i)^(?!x)(\d+)", "top"}, ...             % after an inline flag and a lookahead
+                     {"^sub-\d+(?:_c(\d+))?", "nested"}, ...     % inside a non-capturing group
+                     {"^(?=.*_c(\d+))", "nested"}, ...           % inside a lookahead
+                     {"^(sub-(\d+))", "top"}, ...                % the first group is the outer one
+                     {"^\(x\)[(](\d+)", "top"}, ...             % escaped and bracketed parentheses open no group
+                     {"^[]()]+\d", "none"}, ...                  % a "]" right after "[" is a literal
+                     {"^[^]()]+\d", "none"}}
     end
 
     methods (Test)
@@ -60,6 +82,14 @@ classdef ExtractTest < matlab.unittest.TestCase
             definition = struct("dataType", "string", "validation", struct("pattern", "^(?!00)"));
             testCase.verifyEqual(dsm.internal.validateValue("01", definition), "");
             testCase.verifyNotEqual(dsm.internal.validateValue("007", definition), "");
+        end
+
+        function regexValueIsFirstGroupOrWholeMatch(testCase, regexCase)
+            testCase.verifyEqual(dsm.internal.regexValue(regexCase{2}, regexCase{1}), string(regexCase{3}));
+        end
+
+        function firstCaptureGroupIsClassified(testCase, groupCase)
+            testCase.verifyEqual(dsm.internal.firstCaptureGroup(groupCase{1}), string(groupCase{2}));
         end
 
         function templateDerivesMatchPattern(testCase)
