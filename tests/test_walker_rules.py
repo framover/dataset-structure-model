@@ -57,6 +57,15 @@ def test_structural_innermost_level_is_covered():
     assert [u.path for u in result.unmatched] == ["m110/20250523_baseline/raw/"]
 
 
+def test_number_identities_that_differ_in_a_late_digit_are_two_entities():
+    doc = minimal_config()
+    doc["metadataDefinitions"]["session_id"]["dataType"] = "number"
+    result = _walk(doc, ["m110/", "m110/20250523_1.000001/", "m110/20250523_1.000002/", "m110/20250523_123456.7/", "m110/20250523_123456.8/"])
+    sessions = [r for r in result.records if r.entity_type == "session"]
+    assert sorted(r.identity["session_id"] for r in sessions) == [1.000001, 1.000002, 123456.7, 123456.8]
+    assert all(not r.issues for r in sessions)
+
+
 def test_records_are_ordered_by_declaration_then_key():
     doc = minimal_config()
     result = _walk(doc, ["m220/", "m220/20250523_b/", "m110/", "m110/20250523_a/"])

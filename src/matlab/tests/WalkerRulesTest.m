@@ -26,6 +26,17 @@ classdef WalkerRulesTest < matlab.unittest.TestCase
             testCase.verifyEqual(cellfun(@(i) i.code, session.issues), "metadata-conflict");
         end
 
+        function numberIdentitiesThatDifferInALateDigitAreTwoEntities(testCase)
+            doc = minimalConfigDoc();
+            doc.metadataDefinitions.session_id.dataType = 'number';
+            entries = {'m110/', 'm110/20250523_1.000001/', 'm110/20250523_1.000002/', 'm110/20250523_123456.7/', 'm110/20250523_123456.8/'};
+            result = dsm.walk(dsm.Config(doc), dsm.Listing({dsm.Listing.makeRoot("raw", "main", entries)}));
+            sessions = result.Records(cellfun(@(r) r.entityType == "session", result.Records));
+            identities = sort(cellfun(@(r) r.identity.session_id, sessions));
+            testCase.verifyEqual(identities, [1.000001, 1.000002, 123456.7, 123456.8]);
+            testCase.verifyTrue(all(cellfun(@(r) ~isfield(r, "issues") || isempty(r.issues), sessions)));
+        end
+
         function validationFailedIsReportedButValueKept(testCase)
             doc = minimalConfigDoc();
             doc.metadataDefinitions.subject_id.validation = struct("pattern", "^m1");

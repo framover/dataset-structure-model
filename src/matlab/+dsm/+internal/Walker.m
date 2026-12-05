@@ -387,8 +387,22 @@ end
 
 function key = identityKeyFor(identity)
     names = sort(string(fieldnames(identity)))';
-    parts = arrayfun(@(n) n + "=" + string(identity.(n)), names);
+    parts = arrayfun(@(n) n + "=" + keyText(identity.(n)), names);
     key = strjoin(parts, ";");
+end
+
+function text = keyText(value)
+%keyText Text that differs whenever two identity values differ
+%
+%   string() keeps five significant digits of a number, so 1.000001 and
+%   1.000002 would share a key and become one entity. Seventeen
+%   significant digits identify a double.
+
+    if isnumeric(value)
+        text = string(sprintf("%.17g", value));
+    else
+        text = string(value);
+    end
 end
 
 function key = parentsKeyFor(parents)
